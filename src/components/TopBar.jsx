@@ -1,65 +1,44 @@
-import { useLocation, useNavigate } from 'react-router-dom'
-import { useAppStore } from '../store/useAppStore'
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useAppStore } from '../store/useAppStore'
+import { ChangeIndicator } from './SkeletonLoader'
 
-export default function TopBar({ onToggleSidebar }) {
-  const location = useLocation()
-  const navigate = useNavigate()
-  const { notifications, markNotificationRead, cart } = useAppStore()
+export default function TopBar() {
+  const { user, prices, getGoldChange, notifications, markNotificationRead } = useAppStore()
   const [showNotifs, setShowNotifs] = useState(false)
   const unread = notifications.filter(n => !n.read).length
-  const cartCount = cart.reduce((sum, item) => sum + item.qty, 0)
-
-  const titles = {
-    '/portfolio': 'Dashboard',
-    '/sip': 'Gold SIP',
-    '/shop': 'Shop',
-    '/checkout': 'Checkout',
-    '/payment': 'Payment',
-    '/profile': 'My Profile',
-  }
-  const title = titles[location.pathname] || 'GOLDe5'
+  const goldChange = getGoldChange()
 
   return (
-    <header className="sticky top-0 z-30 bg-bg-primary/85 backdrop-blur-2xl border-b border-border-default safe-top">
-      <div className="flex items-center justify-between h-14 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
-        {/* Left */}
-        <div className="flex items-center gap-3">
-          {/* Mobile logo */}
-          <div className="lg:hidden w-8 h-8 rounded-lg gold-gradient flex items-center justify-center shadow-md shrink-0">
-            <span className="text-white font-extrabold text-[10px]">G5</span>
+    <header className="sticky top-0 z-40 px-4 pt-4 pb-2 bg-transparent safe-top">
+      <div className="bg-[#111111]/80 backdrop-blur-2xl border border-primary/20 rounded-[20px] shadow-[0_4px_30px_rgba(212,175,55,0.08)] flex items-center justify-between p-3">
+        
+        {/* Left Side: Live Gold Price */}
+        <div className="flex flex-col">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse shadow-[0_0_8px_#22C55E]" />
+            <span className="text-[10px] font-extrabold text-text-muted uppercase tracking-widest">Gold 24K</span>
           </div>
-          {/* Desktop sidebar toggle */}
-          <button onClick={onToggleSidebar} className="hidden lg:flex w-8 h-8 rounded-lg items-center justify-center hover:bg-white/[0.04] transition-colors text-text-muted">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-          <h1 className="text-base font-bold text-text-primary tracking-tight no-select">{title}</h1>
+          <p className="text-[15px] font-bold text-text-primary tracking-tight">₹{prices.gold24k.toLocaleString('en-IN')}<span className="text-[10px] text-text-muted">/g</span></p>
+          <div className="mt-0.5">
+            <ChangeIndicator change={goldChange.change} pct={goldChange.pct} size="text-[10px]" />
+          </div>
         </div>
 
-        {/* Right */}
-        <div className="flex items-center gap-1">
-          {/* Cart */}
-          {cartCount > 0 && (
-            <button onClick={() => navigate('/checkout')} className="relative w-9 h-9 rounded-xl flex items-center justify-center hover:bg-white/[0.04] transition-colors">
-              <svg className="w-[18px] h-[18px] text-text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
-              <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 bg-primary text-[9px] font-bold text-bg-primary rounded-full flex items-center justify-center px-1">
-                {cartCount}
-              </span>
-            </button>
-          )}
-
-          {/* Notifications */}
+        {/* Right Side: Profile & Notifications */}
+        <div className="flex items-center gap-3 text-right">
+          <div className="flex flex-col items-end">
+            <p className="text-[12px] font-bold text-text-primary">{user?.name || 'Investor'}</p>
+            <p className="text-[10px] text-primary font-semibold tracking-wide">Welcome back!</p>
+          </div>
+          
           <div className="relative">
-            <button onClick={() => setShowNotifs(!showNotifs)} className="relative w-9 h-9 rounded-xl flex items-center justify-center hover:bg-white/[0.04] transition-colors">
-              <svg className="w-[18px] h-[18px] text-text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-              </svg>
-              {unread > 0 && <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-error rounded-full ring-2 ring-bg-primary" />}
+            <button onClick={() => setShowNotifs(!showNotifs)} className="relative w-10 h-10 rounded-full border border-border-default bg-bg-card flex items-center justify-center overflow-hidden hover:border-primary transition-all active:scale-95">
+              {/* Profile placeholder image - in real app would be user.photoURL */}
+              <div className="w-full h-full bg-gradient-to-br from-primary/30 to-bg-card flex items-center justify-center text-primary font-bold text-sm">
+                {(user?.name || 'G').charAt(0).toUpperCase()}
+              </div>
+              {unread > 0 && <span className="absolute top-0 right-0 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-bg-card shadow-sm" />}
             </button>
 
             <AnimatePresence>
@@ -67,33 +46,38 @@ export default function TopBar({ onToggleSidebar }) {
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowNotifs(false)} />
                   <motion.div
-                    initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                    initial={{ opacity: 0, y: 10, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                    transition={{ duration: 0.12 }}
-                    className="absolute right-0 top-11 w-72 sm:w-80 bg-bg-card border border-border-default rounded-2xl shadow-2xl shadow-black/40 z-50 overflow-hidden"
+                    exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute right-0 top-12 w-72 bg-bg-card border border-border-default rounded-2xl shadow-2xl shadow-black/60 z-50 overflow-hidden"
                   >
-                    <div className="px-4 py-3 border-b border-border-default flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-text-primary">Notifications</h3>
-                      {unread > 0 && <span className="text-[9px] font-bold bg-primary/15 text-primary px-2 py-0.5 rounded-full">{unread} new</span>}
+                    <div className="px-4 py-3 border-b border-border-default flex items-center justify-between bg-bg-surface">
+                      <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider">Notifications</h3>
+                      {unread > 0 && <span className="text-[9px] font-bold bg-primary text-bg-primary px-2 py-0.5 rounded-full shadow-md">{unread} new</span>}
                     </div>
-                    <div className="max-h-64 overflow-y-auto">
-                      {notifications.map((n) => (
-                        <button
-                          key={n.id}
-                          onClick={() => { markNotificationRead(n.id); setShowNotifs(false) }}
-                          className={`w-full text-left px-4 py-3 border-b border-border-default/40 hover:bg-white/[0.02] transition-colors ${!n.read ? 'bg-primary/[0.03]' : ''}`}
-                        >
-                          <div className="flex items-start gap-2.5">
-                            {!n.read && <span className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />}
-                            <div className={!n.read ? '' : 'ml-4'}>
-                              <p className="text-[13px] font-semibold text-text-primary leading-snug">{n.title}</p>
-                              <p className="text-[11px] text-text-muted mt-0.5">{n.body}</p>
-                              <p className="text-[10px] text-text-muted/60 mt-1">{n.time}</p>
+                    <div className="max-h-72 overflow-y-auto">
+                      {notifications.length === 0 ? (
+                        <div className="p-6 text-center text-xs text-text-muted">No notifications yet.</div>
+                      ) : (
+                        notifications.map((n) => (
+                          <button
+                            key={n.id}
+                            onClick={() => { markNotificationRead(n.id); setShowNotifs(false) }}
+                            className={`w-full text-left px-4 py-3 border-b border-border-default/40 hover:bg-white/[0.03] transition-colors ${!n.read ? 'bg-primary/[0.05]' : ''}`}
+                          >
+                            <div className="flex items-start gap-3">
+                              <span className="text-xl mt-0.5">{n.icon || '🔔'}</span>
+                              <div className="flex-1">
+                                <p className="text-[12px] font-bold text-text-primary leading-tight mb-0.5">{n.title}</p>
+                                <p className="text-[11px] text-text-muted leading-snug">{n.body}</p>
+                                <p className="text-[9px] text-text-muted/60 mt-1.5">{n.time}</p>
+                              </div>
+                              {!n.read && <span className="w-2 h-2 rounded-full bg-primary mt-1 shrink-0 shadow-[0_0_5px_rgba(212,175,55,0.5)]" />}
                             </div>
-                          </div>
-                        </button>
-                      ))}
+                          </button>
+                        ))
+                      )}
                     </div>
                   </motion.div>
                 </>
@@ -101,7 +85,9 @@ export default function TopBar({ onToggleSidebar }) {
             </AnimatePresence>
           </div>
         </div>
+
       </div>
     </header>
   )
 }
+

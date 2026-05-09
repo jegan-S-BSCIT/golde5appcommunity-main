@@ -3,28 +3,28 @@
 @theme {
   --color-primary: #D4AF37;
   --color-primary-dark: #B8960F;
-  --color-primary-light: #E8C84A;
+  --color-primary-light: #F6C453;
   --color-primary-muted: #D97706;
   --color-gold-bright: #F59E0B;
   --color-gold-gradient-start: #FBBF24;
-  --color-gold-gradient-mid: #D97706;
+  --color-gold-gradient-mid: #D4AF37;
   --color-gold-gradient-end: #92400E;
 
-  --color-bg-primary: #0B0B0B;
-  --color-bg-secondary: #111111;
-  --color-bg-card: #161616;
-  --color-bg-card-hover: #1C1C1C;
-  --color-bg-elevated: #1A1A1A;
+  --color-bg-primary: #050505;
+  --color-bg-secondary: #0A0A0A;
+  --color-bg-card: #101010;
+  --color-bg-card-hover: #151515;
+  --color-bg-elevated: #161616;
   --color-bg-surface: #1E1E1E;
-  --color-bg-input: #141414;
+  --color-bg-input: #121212;
 
   --color-text-primary: #FFFFFF;
-  --color-text-secondary: #A1A1AA;
+  --color-text-secondary: #8B8B8B;
   --color-text-muted: #71717A;
   --color-text-accent: #D4AF37;
 
-  --color-border-default: #222222;
-  --color-border-hover: #333333;
+  --color-border-default: rgba(255,255,255,0.08);
+  --color-border-hover: rgba(255,255,255,0.15);
   --color-border-active: #D4AF37;
 
   --color-success: #22C55E;
@@ -32,8 +32,8 @@
   --color-warning: #F59E0B;
   --color-info: #3B82F6;
 
-  --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
-  --font-display: 'Manrope', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Inter', system-ui, sans-serif;
 
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
