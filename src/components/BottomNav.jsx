@@ -33,17 +33,18 @@ export default function BottomNav() {
                   />
                 )}
                 <div className="relative">
-                  <svg className={`w-[22px] h-[22px] transition-colors ${isActive ? 'text-primary' : 'text-text-muted'}`}
+                  <svg className={`w-[22px] h-[22px] transition-colors ${isActive ? 'text-[#F5C842]' : 'text-text-muted'}`}
                     fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={isActive ? 2 : 1.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d={tab.icon} />
                   </svg>
                   {tab.hasBadge && cartCount > 0 && (
-                    <span className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] bg-primary text-[8px] font-bold text-bg-primary rounded-full flex items-center justify-center px-0.5 shadow-sm shadow-primary/50">
+                    <span className="absolute -top-1.5 -right-2 min-w-[14px] h-[14px] bg-[#F5C842] text-[8px] font-bold text-bg-primary rounded-full flex items-center justify-center px-0.5 shadow-sm shadow-[#F5C842]/50">
                       {cartCount}
                     </span>
                   )}
                 </div>
-                <span className={`text-[9px] font-bold tracking-wide transition-colors ${isActive ? 'text-primary' : 'text-text-muted'}`}>{tab.label}</span>
+                <span className={`text-[9px] font-bold tracking-wide transition-colors ${isActive ? 'text-[#F5C842]' : 'text-text-muted'}`}>{tab.label}</span>
+                {isActive && <div className="absolute -bottom-1.5 w-1 h-1 bg-[#F5C842] rounded-full shadow-[0_0_5px_#F5C842]" />}
               </NavLink>
             )
           })}

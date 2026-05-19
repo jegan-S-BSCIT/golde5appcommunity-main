@@ -1,154 +1,112 @@
-import { useNavigate } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useAppStore } from '../store/useAppStore'
 import { useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+
+const fadeUp = (delay = 0) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.3 } })
 
 export default function CheckoutPage() {
   const navigate = useNavigate()
-  const { cart, removeFromCart, updateCartQty, clearCart, getCartTotal, getProductPrice, holdings } = useAppStore()
-  const total     = getCartTotal()
-  const delivery  = total > 10000 ? 0 : 99
-  const gst       = Math.round(total * 0.03 * 100) / 100
-  const grandTotal = Math.round((total + delivery + gst) * 100) / 100
-  const [promoCode, setPromoCode]     = useState('')
-  const [promoApplied, setPromoApplied] = useState(false)
-  const discount = promoApplied ? Math.round(total * 0.05 * 100) / 100 : 0
-  const finalTotal = Math.round((grandTotal - discount) * 100) / 100
+  const [breakdownOpen, setBreakdownOpen] = useState(false)
 
-  const handlePromo = () => {
-    if (promoCode.toUpperCase() === 'GOLD5SAVE') {
-      setPromoApplied(true)
-      toast.success('5% discount applied!', { icon: '🎉' })
-    } else {
-      toast.error('Invalid promo code')
-    }
-  }
+  const qtyGm = '0.1'
+  const coins = 1
+  const basePrice = 1937.00
+  const gst = 58.11
+  const makingCharges = 99.00
+  const insurance = 19.37
+  const total = 2113.48
 
   const handleProceed = () => {
-    if (cart.length === 0) { toast.error('Cart is empty'); return }
-    if (holdings.cashBalance < finalTotal) {
-      toast.error(`Insufficient wallet balance. Add ₹${(finalTotal - holdings.cashBalance).toLocaleString('en-IN')} more.`)
-      return
-    }
-    navigate('/payment')
-  }
-
-  if (cart.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <div className="text-6xl mb-4">🛒</div>
-        <h2 className="text-xl font-bold text-text-primary mb-2">Your cart is empty</h2>
-        <p className="text-sm text-text-muted mb-6">Add gold & silver products to your cart</p>
-        <button onClick={() => navigate('/shop')} className="px-6 py-3 rounded-xl bg-primary text-bg-primary font-bold text-sm hover:bg-primary-dark transition-all shadow-md shadow-primary/20">
-          Browse Shop
-        </button>
-      </div>
-    )
+    toast.success('Payment confirmed successfully!')
+    setTimeout(() => {
+      navigate('/portfolio')
+    }, 1500)
   }
 
   return (
-    <div className="space-y-4 max-w-lg mx-auto">
-      <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-xl font-bold text-text-primary">Your Cart</h1>
-        <p className="text-xs text-text-muted mt-0.5">{cart.length} item{cart.length !== 1 ? 's' : ''} · Wallet: ₹{holdings.cashBalance.toLocaleString('en-IN')}</p>
-      </motion.div>
-
-      {/* Cart Items */}
-      <div className="space-y-2">
-        <AnimatePresence mode="popLayout">
-          {cart.map((item, i) => {
-            const livePrice = getProductPrice(item)
-            const itemTotal = Math.round(livePrice * item.qty * 100) / 100
-            return (
-              <motion.div key={item.id} layout
-                initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 10, height: 0 }}
-                transition={{ delay: i * 0.03 }}
-                className="flex items-center gap-3 p-4 rounded-xl bg-bg-card border border-border-default">
-                <div className="w-12 h-12 rounded-xl bg-bg-surface flex items-center justify-center text-2xl shrink-0">{item.img}</div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-bold text-text-primary truncate">{item.name}</p>
-                  <p className="text-[10px] text-text-muted">{item.desc}</p>
-                  <p className="text-xs font-bold text-primary mt-0.5">₹{livePrice.toLocaleString('en-IN')} / {item.unit === 'per gram' ? 'g' : 'pc'}</p>
-                </div>
-                <div className="flex flex-col items-end gap-2">
-                  <p className="text-sm font-bold text-text-primary tabular-nums">₹{itemTotal.toLocaleString('en-IN')}</p>
-                  <div className="flex items-center gap-1.5">
-                    <button onClick={() => updateCartQty(item.id, item.qty - 1)}
-                      className="w-7 h-7 rounded-lg border border-border-default hover:border-primary text-text-muted hover:text-primary font-bold text-sm transition-all flex items-center justify-center">−</button>
-                    <span className="w-6 text-center text-sm font-bold text-text-primary">{item.qty}</span>
-                    <button onClick={() => updateCartQty(item.id, item.qty + 1)}
-                      className="w-7 h-7 rounded-lg border border-border-default hover:border-primary text-text-muted hover:text-primary font-bold text-sm transition-all flex items-center justify-center">+</button>
-                    <button onClick={() => { removeFromCart(item.id); toast('Item removed', { icon: '🗑️' }) }}
-                      className="w-7 h-7 rounded-lg border border-error/20 text-error hover:bg-error/10 font-bold text-sm transition-all flex items-center justify-center ml-1">✕</button>
-                  </div>
-                </div>
-              </motion.div>
-            )
-          })}
-        </AnimatePresence>
+    <div className="space-y-6 pb-[100px] font-sora text-white bg-[#0A0A0A] min-h-screen -m-4 p-4">
+      
+      <div className="flex items-center mb-6">
+        <button onClick={() => navigate(-1)} className="w-10 h-10 bg-[#1A1A1A] rounded-full flex items-center justify-center text-xl active:scale-95 transition-transform">
+          ←
+        </button>
+        <h1 className="flex-1 text-center font-bold text-lg mr-10 text-[#F5C842]">Your Cart Summary</h1>
       </div>
 
-      {/* Promo Code */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}
-        className="p-4 rounded-xl bg-bg-card border border-border-default">
-        <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-2">Promo Code</p>
-        <div className="flex gap-2">
-          <input type="text" value={promoCode} onChange={e => setPromoCode(e.target.value.toUpperCase())}
-            placeholder="Enter code e.g. GOLD5SAVE" disabled={promoApplied}
-            className="flex-1 bg-bg-input border border-border-default rounded-xl px-3 py-2.5 text-sm text-text-primary outline-none focus:border-primary transition-all disabled:opacity-50 placeholder:text-text-muted/40" />
-          <button onClick={handlePromo} disabled={promoApplied || !promoCode}
-            className="px-4 rounded-xl bg-primary/15 text-primary font-bold text-xs hover:bg-primary/25 transition-all disabled:opacity-40 border border-primary/20">
-            {promoApplied ? '✓ Applied' : 'Apply'}
-          </button>
-        </div>
-      </motion.div>
-
-      {/* Order Summary */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }}
-        className="p-4 rounded-xl bg-bg-card border border-border-default space-y-2">
-        <p className="text-xs font-bold text-text-primary mb-3">Order Summary</p>
-        {[
-          { label: 'Subtotal',      value: `₹${total.toLocaleString('en-IN')}` },
-          { label: 'Delivery',      value: delivery === 0 ? '🎁 Free' : `₹${delivery}` },
-          { label: 'GST (3%)',      value: `₹${gst.toLocaleString('en-IN')}` },
-          ...(promoApplied ? [{ label: 'Promo Discount', value: `-₹${discount.toLocaleString('en-IN')}`, color: 'text-success' }] : []),
-        ].map(row => (
-          <div key={row.label} className="flex justify-between text-sm">
-            <span className="text-text-muted">{row.label}</span>
-            <span className={`font-semibold ${row.color || 'text-text-primary'}`}>{row.value}</span>
-          </div>
-        ))}
-        <div className="border-t border-border-default pt-2 flex justify-between">
-          <span className="text-sm font-bold text-text-primary">Total</span>
-          <span className="text-base font-extrabold text-primary">₹{finalTotal.toLocaleString('en-IN')}</span>
-        </div>
-        {delivery === 0 && <p className="text-[10px] text-success text-center">🎁 Free delivery on orders above ₹10,000</p>}
-      </motion.div>
-
-      {/* Wallet balance check */}
-      {holdings.cashBalance < finalTotal && (
-        <div className="p-3 rounded-xl bg-warning/10 border border-warning/20 flex items-center gap-2">
-          <span className="text-lg">⚠️</span>
+      <motion.div {...fadeUp(0)} className="bg-[#1A1A1A] border border-[#333] rounded-xl p-5 mb-4">
+        <div className="flex items-center gap-4 mb-4 pb-4 border-b border-[#333]">
+          <div className="w-16 h-16 bg-[#111] rounded-lg flex items-center justify-center text-3xl border border-[#222]">🥇</div>
           <div>
-            <p className="text-xs font-bold text-warning">Insufficient wallet balance</p>
-            <p className="text-[10px] text-text-muted">Need ₹{(finalTotal - holdings.cashBalance).toLocaleString('en-IN')} more</p>
+            <h3 className="font-bold text-[14px]">Augmont {qtyGm}Gm Gold Coin</h3>
+            <p className="text-[11px] text-[#F5C842] font-space mt-1">24K 999.9 Purity</p>
           </div>
         </div>
-      )}
 
-      {/* Actions */}
-      <div className="flex gap-2 pb-2">
-        <button onClick={() => { clearCart(); toast('Cart cleared', { icon: '🗑️' }) }}
-          className="px-4 py-3 rounded-xl border border-error/20 text-error text-sm font-bold hover:bg-error/5 transition-all">
-          Clear
-        </button>
-        <button onClick={handleProceed}
-          className="flex-1 py-3 rounded-xl bg-primary hover:bg-primary-dark text-bg-primary font-bold text-sm transition-all shadow-md shadow-primary/20 active:scale-[0.97] disabled:opacity-50"
-          disabled={holdings.cashBalance < finalTotal}>
-          Proceed to Payment →
+        <div className="grid grid-cols-2 gap-4 text-center">
+          <div className="bg-[#111] p-3 rounded-lg border border-[#222]">
+            <p className="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Total Qty</p>
+            <p className="font-space font-bold text-lg text-[#F5C842]">{qtyGm} gm</p>
+          </div>
+          <div className="bg-[#111] p-3 rounded-lg border border-[#222]">
+            <p className="text-[10px] text-gray-500 uppercase tracking-widest mb-1">Total Coins</p>
+            <p className="font-space font-bold text-lg">{coins}</p>
+          </div>
+        </div>
+      </motion.div>
+
+      <motion.div {...fadeUp(0.1)} className="bg-[#1A1A1A] border border-[#333] rounded-xl p-5">
+        <h3 className="text-[13px] font-bold mb-4 flex justify-between items-center cursor-pointer" onClick={() => setBreakdownOpen(!breakdownOpen)}>
+          Price Breakdown <span className="text-[#F5C842] font-bold text-[10px] bg-[#1A1200] px-2 py-1 rounded-md border border-[#D4A017]/30">{breakdownOpen ? 'Hide' : 'View'} Breakdown</span>
+        </h3>
+
+        <AnimatePresence>
+          {breakdownOpen && (
+            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+              <div className="space-y-3 text-[12px] text-gray-400 font-space pb-4 border-b border-[#333] mb-4">
+                <div className="flex justify-between">
+                  <span>Base Amount</span>
+                  <span>₹{basePrice.toLocaleString('en-IN', {minimumFractionDigits:2})}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>GST (3%) for {qtyGm} gm</span>
+                  <span>₹{gst.toLocaleString('en-IN', {minimumFractionDigits:2})}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Making & Delivery Charges</span>
+                  <span>₹{makingCharges.toLocaleString('en-IN', {minimumFractionDigits:2})}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Insurance Fee</span>
+                  <span>₹{insurance.toLocaleString('en-IN', {minimumFractionDigits:2})}</span>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="flex justify-between items-end">
+          <span className="font-bold uppercase tracking-widest text-[11px]">Net Amount</span>
+          <span className="font-space font-black text-2xl text-[#F5C842]">₹{total.toLocaleString('en-IN', {minimumFractionDigits:2})}</span>
+        </div>
+      </motion.div>
+
+      {/* Safety Proof Link */}
+      <motion.div {...fadeUp(0.2)} onClick={() => navigate('/proof')} className="flex items-center gap-3 bg-[#111] border border-[#222] p-4 rounded-xl cursor-pointer active:scale-95 transition-transform mt-4">
+        <span className="text-2xl">🛡️</span>
+        <div className="flex-1">
+          <p className="text-[11px] font-bold">100% Safe & Secure</p>
+          <p className="text-[9px] text-gray-500">View our vaulting & insurance partners</p>
+        </div>
+        <span className="text-[#F5C842] text-[10px] font-bold">View →</span>
+      </motion.div>
+
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-[#0A0A0A]/90 backdrop-blur-xl border-t border-[#333] z-50">
+        <button onClick={handleProceed} className="w-full h-[48px] bg-[#F5C842] text-[#0A0A0A] rounded-[12px] font-bold text-[15px] shadow-[0_4px_15px_rgba(245,200,66,0.3)] active:scale-95 transition-transform">
+          Proceed
         </button>
       </div>
+
     </div>
   )
 }

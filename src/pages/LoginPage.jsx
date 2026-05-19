@@ -45,9 +45,10 @@ export default function LoginPage() {
       <div className="relative h-48 sm:h-56 overflow-hidden rounded-b-[32px]">
         <div className="absolute inset-0 gold-gradient" />
         <div className="absolute inset-0 bg-gradient-to-t from-bg-primary/80 via-transparent to-transparent" />
-        <div className="absolute bottom-6 left-6 sm:left-8 z-10">
-          <p className="text-amber-200/70 text-[10px] uppercase tracking-[0.3em] font-bold mb-1">Digital Alchemy</p>
-          <h1 className="text-white text-2xl sm:text-3xl font-extrabold tracking-tight">GOLDe5</h1>
+        <div className="absolute inset-0 flex flex-col items-center justify-center z-10 pt-4">
+          <h1 className="text-[#F5C842] text-4xl font-extrabold tracking-tight mb-2 drop-shadow-md">GOLDe5</h1>
+          <p className="text-white text-[12px] font-bold tracking-wide uppercase drop-shadow">Your gold is FULLY PROTECTED!</p>
+          <p className="text-[#F5C842] text-[10px] uppercase tracking-[0.2em] font-bold mt-1">From the house of SpixCapital</p>
         </div>
       </div>
 
@@ -60,7 +61,7 @@ export default function LoginPage() {
           className="mt-8 mb-6"
         >
           <h2 className="text-2xl sm:text-3xl font-bold text-text-primary mb-2">Welcome back</h2>
-          <p className="text-sm text-text-muted leading-relaxed">Enter your mobile number to receive a one-time verification code.</p>
+          <p className="text-sm text-text-muted leading-relaxed">Choose an account to continue to GOLDe5</p>
         </motion.div>
 
         <motion.form
@@ -95,9 +96,9 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary hover:bg-primary-dark text-bg-primary font-bold text-base py-3.5 rounded-xl shadow-lg shadow-primary/20 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-70"
+            className="w-full bg-[#F5C842] hover:bg-[#D4A017] text-[#0A0A0A] font-bold text-base py-3.5 rounded-xl shadow-lg shadow-[#F5C842]/20 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-70"
           >
-            {loading ? 'Sending...' : 'Send Verification Code'}
+            {loading ? 'Sending...' : 'Generate OTP'}
             {!loading && (
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />

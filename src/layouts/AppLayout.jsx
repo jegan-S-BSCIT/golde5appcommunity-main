@@ -3,12 +3,12 @@ import { AnimatePresence, motion } from 'framer-motion'
 import BottomNav from '../components/BottomNav'
 import TopBar from '../components/TopBar'
 
-const authRoutes = ['/', '/login', '/otp', '/processing', '/success']
+const authRoutes = ['/', '/login', '/otp', '/sms', '/processing', '/success']
 
 const pageVariants = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -10 },
+  initial: { opacity: 0, x: 20 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -20 },
 }
 
 export default function AppLayout() {
@@ -37,7 +37,7 @@ export default function AppLayout() {
       <div className="flex-1 flex flex-col min-h-dvh w-full max-w-md mx-auto relative shadow-2xl shadow-black/50">
         <TopBar />
         
-        <main className="flex-1 pb-[120px] w-full overflow-x-hidden">
+        <main className="flex-1 w-full overflow-x-hidden">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -45,8 +45,8 @@ export default function AppLayout() {
               initial="initial"
               animate="animate"
               exit="exit"
-              transition={{ duration: 0.2, ease: 'easeOut' }}
-              className="w-full px-4 py-4"
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+              className="w-full px-4 pt-4 pb-[100px]"
             >
               <Outlet />
             </motion.div>

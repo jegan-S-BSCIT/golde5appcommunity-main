@@ -55,7 +55,7 @@ export default function OtpPage() {
       // Login via Zustand to start realtime sync
       await login(result.user)
       toast.success('Successfully logged in!')
-      navigate('/portfolio')
+      navigate('/sms')
     } catch (err) {
       console.error(err)
       setError('Invalid verification code.')
@@ -138,9 +138,9 @@ export default function OtpPage() {
           transition={{ delay: 0.25 }}
           disabled={loading}
           onClick={handleVerify}
-          className="w-full bg-primary hover:bg-primary-dark text-bg-primary font-bold text-base py-3.5 rounded-xl shadow-lg shadow-primary/20 transition-all duration-300 active:scale-[0.98] disabled:opacity-70"
+          className="w-full bg-[#F5C842] hover:bg-[#D4A017] text-[#0A0A0A] font-bold text-base py-3.5 rounded-xl shadow-lg shadow-[#F5C842]/20 transition-all duration-300 active:scale-[0.98] disabled:opacity-70"
         >
-          {loading ? 'Verifying...' : 'Verify & Continue'}
+          {loading ? 'Verifying...' : 'Login'}
         </motion.button>
       </div>
     </div>

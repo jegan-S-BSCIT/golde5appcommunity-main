@@ -1,231 +1,204 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { useAppStore } from '../store/useAppStore'
+import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import toast from 'react-hot-toast'
+
+const fadeUp = (delay = 0) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.3 } })
 
 export default function ProfilePage() {
-  const { user, updateUser, logout, holdings, portfolio, transactions, activeSIPs, referrals, goals } = useAppStore()
-  const navigate  = useNavigate()
-  const [editing, setEditing] = useState(false)
-  const [form, setForm]       = useState({ name: user.name, email: user.email, phone: user.phone })
-  const [activeSection, setActiveSection] = useState('profile') // profile | referral | security
-
-  const handleSave = () => {
-    updateUser({ name: form.name, email: form.email })
-    setEditing(false)
-    toast.success('Profile updated ✅')
-  }
-
-  const handleLogout = () => {
-    logout()
-    navigate('/login')
-    toast('Logged out', { icon: '👋' })
-  }
-
-  const handleCopyCode = () => {
-    navigator.clipboard?.writeText(user.referralCode || 'G5-USER-0000')
-    toast.success('Referral code copied!', { icon: '📋' })
-  }
-
-  const handleShareReferral = () => {
-    const text = `Join GOLDe5 and get 0.1g free gold! Use my code: ${user.referralCode}\nhttps://golde5.app/ref/${user.referralCode}`
-    if (navigator.share) {
-      navigator.share({ title: 'GOLDe5 Referral', text })
-    } else {
-      navigator.clipboard?.writeText(text)
-      toast.success('Referral link copied!')
-    }
-  }
-
-  const completedRefs = referrals.filter(r => r.status === 'completed').length
-  const totalBonus    = referrals.filter(r => r.status === 'completed').reduce((s, r) => s + r.bonus, 0)
-
-  const menuSections = [
-    {
-      title: 'Account',
-      items: [
-        { icon: '👤', label: 'Edit Profile',         action: () => setEditing(!editing) },
-        { icon: '🛡️', label: 'KYC Verification',     badge: user.kycStatus === 'verified' ? '✓ Verified' : 'Pending', badgeColor: 'success' },
-        { icon: '🏦', label: 'Bank & UPI Accounts',  action: () => toast('Bank management coming soon', { icon: '🏦' }) },
-        { icon: '📊', label: 'Transaction History',   action: () => navigate('/portfolio'), badge: `${transactions.length}`, badgeColor: 'primary' },
-        { icon: '📄', label: 'Download Statement',   action: () => toast.success('Statement downloaded', { icon: '📄' }) },
-      ],
-    },
-    {
-      title: 'Investment',
-      items: [
-        { icon: '🔄', label: 'My SIP Plans',         action: () => navigate('/sip'), badge: `${activeSIPs.length} active`, badgeColor: 'success' },
-        { icon: '🎯', label: 'Investment Goals',      action: () => navigate('/sip'), badge: `${goals.length}`, badgeColor: 'primary' },
-        { icon: '💰', label: 'Rewards & Cashback',    action: () => toast('Rewards coming soon', { icon: '💰' }) },
-        { icon: '📈', label: 'Gold Price Alerts',     action: () => toast('Price alerts coming soon', { icon: '📈' }) },
-      ],
-    },
-    {
-      title: 'Preferences',
-      items: [
-        { icon: '🔔', label: 'Notification Settings', action: () => toast('Notification settings', { icon: '🔔' }) },
-        { icon: '🔒', label: 'Security & 2FA',        action: () => toast('Security settings', { icon: '🔒' }) },
-        { icon: '🌙', label: 'Appearance',             action: () => toast('Dark mode active', { icon: '🌙' }) },
-      ],
-    },
-    {
-      title: 'Support',
-      items: [
-        { icon: '❓', label: 'Help & FAQ',             action: () => toast('Help center opening...', { icon: '❓' }) },
-        { icon: '💬', label: 'Chat with Support',      action: () => toast('Connecting to support...', { icon: '💬' }) },
-        { icon: '📋', label: 'Terms & Conditions',     action: () => toast('Opening terms...', { icon: '📋' }) },
-        { icon: '📄', label: 'Privacy Policy',         action: () => toast('Opening privacy policy...', { icon: '📄' }) },
-      ],
-    },
-  ]
-
+  const navigate = useNavigate()
+  
   return (
-    <div className="space-y-5">
-      {/* Profile Card */}
-      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-        className="p-5 rounded-2xl bg-bg-card border border-border-default">
-        <div className="flex items-center gap-4 mb-4">
-          <div className="relative">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/30 to-primary/10 flex items-center justify-center text-2xl font-bold text-primary border border-primary/20">
-              {user.name.split(' ').map(n => n[0]).join('').slice(0,2)}
-            </div>
-            <span className="absolute -bottom-1 -right-1 w-5 h-5 bg-success rounded-full border-2 border-bg-card flex items-center justify-center text-[8px]">✓</span>
+    <div className="space-y-6 pb-6 font-sora text-white bg-[#0A0A0A] min-h-screen -m-4 p-4">
+      
+      {/* Ticker */}
+      <div className="bg-[#111] border-b border-[#333] -mx-4 px-4 py-1.5 flex justify-center items-center text-[10px] font-space font-bold text-[#F5C842]">
+        <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse mr-2"></span>
+        GOLD 24K: ₹9,403.00/g | SILVER: ₹103.93/g
+      </div>
+
+      {/* Header Info */}
+      <motion.div {...fadeUp(0)} className="flex items-center gap-4 mt-4">
+        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#D4A017] to-[#F5C842] flex items-center justify-center text-black font-bold text-2xl shadow-lg border-2 border-black">
+          RS
+        </div>
+        <div className="flex-1">
+          <h1 className="text-xl font-bold">Rahul Sharma</h1>
+          <p className="text-[11px] text-gray-400 font-space mt-0.5">ID: 1232131323</p>
+          <div className="flex items-center gap-2 mt-1.5 text-[10px]">
+            <span className="bg-green-500/20 text-green-400 px-2 py-0.5 rounded font-bold border border-green-500/30">✓ KYC Verified</span>
+            <span className="text-gray-500">Member since Jan 2024</span>
           </div>
-          <div className="flex-1">
-            <h2 className="text-lg font-bold text-text-primary">{user.name}</h2>
-            <p className="text-xs text-text-muted">{user.phone}</p>
-            {user.email && <p className="text-xs text-text-muted">{user.email}</p>}
-            <div className="flex items-center gap-1.5 mt-1">
-              <span className="text-[10px] font-bold bg-success/15 text-success px-2 py-0.5 rounded-full">KYC Verified</span>
-              <span className="text-[10px] text-text-muted">· Member since {user.joinedDate || 'Jan 2024'}</span>
-            </div>
+        </div>
+      </motion.div>
+
+      {/* 4 Column Mini Stats */}
+      <motion.div {...fadeUp(0.1)} className="grid grid-cols-4 gap-2">
+        {[
+          { label: 'Gold', val: '8.42g' },
+          { label: 'Portfolio', val: '₹2,42,741' },
+          { label: 'SIPs', val: '0' },
+          { label: 'Referrals', val: '2' }
+        ].map(s => (
+          <div key={s.label} className="bg-[#1A1A1A] border border-[#333] rounded-xl py-3 px-1 text-center">
+            <p className="text-[13px] font-space font-bold text-[#F5C842] truncate px-1" title={s.val}>{s.val}</p>
+            <p className="text-[9px] text-gray-400 uppercase mt-1">{s.label}</p>
           </div>
-          <button onClick={() => setEditing(!editing)} className="w-8 h-8 rounded-xl border border-border-default flex items-center justify-center text-text-muted hover:border-primary hover:text-primary transition-all">
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-          </button>
+        ))}
+      </motion.div>
+
+      {/* Referral Card */}
+      <motion.div {...fadeUp(0.2)} className="bg-[linear-gradient(135deg,#1A1200,#2A1E00)] border border-[#D4A017] p-5 rounded-2xl relative overflow-hidden">
+        <div className="absolute right-[-10px] top-[-10px] text-6xl opacity-20">🎁</div>
+        <h3 className="text-[15px] font-bold text-[#F5C842] mb-1">Invite & Earn</h3>
+        <p className="text-[11px] text-gray-300 mb-4">Get 0.1g free gold per referral</p>
+        
+        <div className="flex justify-between items-center mb-4">
+          <div>
+            <p className="text-[10px] text-gray-400 uppercase">Completed</p>
+            <p className="font-space font-bold text-sm">2 Referrals</p>
+          </div>
+          <div className="text-right">
+            <p className="text-[10px] text-gray-400 uppercase">Earned</p>
+            <p className="font-space font-bold text-sm text-[#F5C842]">0.2g</p>
+          </div>
         </div>
 
-        <AnimatePresence>
-          {editing && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-              className="space-y-3 pt-4 border-t border-border-default overflow-hidden">
-              {[
-                { key: 'name',  label: 'Full Name',  type: 'text' },
-                { key: 'email', label: 'Email',       type: 'email' },
-                { key: 'phone', label: 'Phone',       type: 'tel', disabled: true },
-              ].map(f => (
-                <div key={f.key}>
-                  <label className="block text-xs text-text-muted font-semibold mb-1">{f.label}</label>
-                  <input type={f.type} value={form[f.key]} disabled={f.disabled}
-                    onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
-                    className="w-full bg-bg-input border border-border-default rounded-xl px-4 py-2.5 text-sm text-text-primary outline-none focus:border-primary transition-all disabled:opacity-40" />
-                </div>
-              ))}
-              <div className="flex gap-2">
-                <button onClick={() => setEditing(false)} className="flex-1 py-2.5 rounded-xl border border-border-default text-text-muted text-sm font-semibold hover:border-border-hover transition-all">Cancel</button>
-                <button onClick={handleSave} className="flex-1 py-2.5 rounded-xl bg-primary text-bg-primary font-bold text-sm hover:bg-primary-dark transition-all">Save</button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Live Portfolio Stats */}
-        <div className="grid grid-cols-4 gap-2 mt-4 pt-4 border-t border-border-default">
-          {[
-            { label: 'Gold', value: `${holdings.goldGrams.toFixed(2)}g` },
-            { label: 'Portfolio', value: `₹${(portfolio.totalValue / 1000).toFixed(1)}K` },
-            { label: 'SIPs', value: `${activeSIPs.length}` },
-            { label: 'Referrals', value: `${completedRefs}` },
-          ].map(s => (
-            <div key={s.label} className="text-center p-2 rounded-xl bg-bg-surface border border-border-default">
-              <p className="text-sm font-bold text-text-primary tabular-nums">{s.value}</p>
-              <p className="text-[9px] text-text-muted font-semibold mt-0.5">{s.label}</p>
-            </div>
-          ))}
-        </div>
-      </motion.section>
-
-      {/* Referral Section */}
-      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-        className="p-5 rounded-2xl bg-gradient-to-br from-primary/8 to-primary/3 border border-primary/20">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">🎁</span>
-            <div>
-              <h4 className="text-sm font-bold text-text-primary">Invite & Earn</h4>
-              <p className="text-xs text-text-muted">Get 0.1g free gold per referral · {completedRefs} completed · {totalBonus.toFixed(1)}g earned</p>
-            </div>
+        <div className="flex gap-2 mb-4">
+          <div className="flex-1 bg-[#0A0A0A] border border-[#D4A017]/30 rounded-lg py-2 px-3 flex items-center justify-between font-space text-[12px] font-bold text-[#F5C842]">
+            G5-RAHU-KJY0
+            <button className="text-gray-400 hover:text-white active:scale-95">📋</button>
           </div>
         </div>
-        <div className="flex gap-2 mb-3">
-          <div className="flex-1 bg-bg-input border border-primary/30 rounded-xl px-3 py-2.5 text-sm text-primary font-mono font-bold tracking-wider">
-            {user.referralCode || 'G5-USER-0000'}
-          </div>
-          <button onClick={handleCopyCode} className="px-4 rounded-xl bg-primary/15 text-primary font-bold text-xs hover:bg-primary/25 transition-colors border border-primary/20">Copy</button>
-        </div>
-        <button onClick={handleShareReferral}
-          className="w-full py-2.5 rounded-xl bg-primary text-bg-primary font-bold text-sm hover:bg-primary-dark transition-all flex items-center justify-center gap-2 shadow-md shadow-primary/20">
-          📤 Share Referral Link
+
+        <button className="w-full h-[48px] bg-[#F5C842] text-[#0A0A0A] rounded-[12px] font-bold text-[15px] shadow-[0_4px_15px_rgba(245,200,66,0.3)] mb-4 active:scale-95 transition-transform">
+          Share Referral Link
         </button>
 
-        {/* Referral History */}
-        {referrals.length > 0 && (
-          <div className="mt-4 space-y-2">
-            <p className="text-[10px] font-bold text-text-muted uppercase tracking-wider">Recent Referrals</p>
-            {referrals.slice(0, 3).map(r => (
-              <div key={r.id} className="flex items-center justify-between py-2 border-t border-border-default/50">
-                <div>
-                  <p className="text-xs font-semibold text-text-primary">{r.name}</p>
-                  <p className="text-[10px] text-text-muted">{r.date}</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs font-bold text-primary">+{r.bonus}g</p>
-                  <span className={`text-[9px] font-bold ${r.status === 'completed' ? 'text-success' : 'text-warning'}`}>
-                    {r.status === 'completed' ? '✓ Credited' : '⏳ Pending'}
-                  </span>
-                </div>
-              </div>
-            ))}
+        <div className="space-y-2 pt-3 border-t border-[#D4A017]/20">
+          <p className="text-[10px] font-bold text-gray-400 uppercase mb-2">Recent Referrals</p>
+          <div className="flex justify-between text-[11px]">
+            <span>Karan M. <span className="text-gray-500">(Apr 02)</span></span>
+            <span className="text-green-400">+0.1g Credited</span>
           </div>
-        )}
-      </motion.section>
+          <div className="flex justify-between text-[11px]">
+            <span>Anita R. <span className="text-gray-500">(Apr 28)</span></span>
+            <span className="text-[#F5C842]">Pending</span>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Balance Card */}
+      <motion.div {...fadeUp(0.3)} className="bg-[#1A1A1A] border border-[#333] p-4 rounded-xl">
+        <h3 className="text-[12px] font-bold text-gray-400 uppercase mb-3">Balance Overview</h3>
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div>
+            <p className="text-[10px] text-gray-500">Saved Gold</p>
+            <p className="font-space font-bold text-[#F5C842]">8.42g</p>
+          </div>
+          <div>
+            <p className="text-[10px] text-gray-500">Saved Silver</p>
+            <p className="font-space font-bold">0.00g</p>
+          </div>
+          <div>
+            <p className="text-[10px] text-gray-500">Referral Bonus</p>
+            <p className="font-space font-bold text-[#F5C842]">0.20g</p>
+          </div>
+          <div>
+            <p className="text-[10px] text-gray-500">Total Vault</p>
+            <p className="font-space font-bold text-[#F5C842]">8.62g</p>
+          </div>
+        </div>
+        <button className="w-full h-[40px] border border-[#D4A017] text-[#F5C842] rounded-[10px] text-xs font-bold bg-[#1A1200] active:scale-95 transition-transform">
+          Request Delivery
+        </button>
+      </motion.div>
 
       {/* Menu Sections */}
-      {menuSections.map((section, si) => (
-        <motion.section key={section.title} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 * (si + 1) }}>
-          <h3 className="text-[10px] font-bold text-text-muted uppercase tracking-[0.15em] mb-2 px-1">{section.title}</h3>
-          <div className="rounded-2xl bg-bg-card border border-border-default overflow-hidden">
-            {section.items.map((item, i) => (
-              <button key={item.label} onClick={item.action}
-                className={`w-full flex items-center justify-between px-4 py-3.5 hover:bg-white/[0.02] active:bg-white/[0.04] transition-colors ${i < section.items.length - 1 ? 'border-b border-border-default/50' : ''}`}>
-                <div className="flex items-center gap-3">
-                  <span className="text-base">{item.icon}</span>
-                  <span className="text-sm font-medium text-text-primary">{item.label}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {item.badge && (
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      item.badgeColor === 'success' ? 'bg-success/10 text-success' :
-                      item.badgeColor === 'primary' ? 'bg-primary/10 text-primary' :
-                      'bg-bg-surface text-text-muted'
-                    }`}>{item.badge}</span>
-                  )}
-                  <svg className="w-4 h-4 text-text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
-                </div>
-              </button>
+      <motion.div {...fadeUp(0.4)} className="space-y-6">
+        
+        {/* Account */}
+        <div>
+          <h3 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-2">Account</h3>
+          <div className="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden divide-y divide-[#333]">
+            {['Edit Profile', 'KYC Verification (✓ Verified)', 'Bank & UPI Accounts'].map(item => (
+              <div key={item} className="flex justify-between items-center px-4 py-3.5 active:bg-[#222]">
+                <span className={`text-[13px] font-medium ${item.includes('Verified') ? 'text-green-400' : ''}`}>{item}</span>
+                <span className="text-gray-600">→</span>
+              </div>
             ))}
           </div>
-        </motion.section>
-      ))}
+        </div>
 
-      {/* Logout */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}>
-        <button onClick={handleLogout} className="w-full py-3.5 rounded-xl border border-error/30 text-error font-bold text-sm hover:bg-error/5 transition-colors active:scale-[0.98]">
+        {/* Investment & Shop */}
+        <div>
+          <h3 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-2">Investment & Shop</h3>
+          <div className="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden divide-y divide-[#333]">
+            {['My Orders', 'Transaction History (1 new)', 'Download Statement', 'My SIP Plans (0 active)', 'Investment Goals (0)', 'Rewards & Cashback', 'Gold Price Alerts'].map(item => (
+              <div key={item} className="flex justify-between items-center px-4 py-3.5 active:bg-[#222]">
+                <span className="text-[13px] font-medium">{item}</span>
+                <span className="text-gray-600">→</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Preferences */}
+        <div>
+          <h3 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-2">Preferences</h3>
+          <div className="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden divide-y divide-[#333]">
+            {[
+              { n: 'Notification Settings', i: '🔔' },
+              { n: 'Security & 2FA', i: '🔒' },
+              { n: 'Appearance', i: '🌙' }
+            ].map(item => (
+              <div key={item.n} className="flex justify-between items-center px-4 py-3.5 active:bg-[#222]">
+                <span className="text-[13px] font-medium flex items-center gap-2">{item.i} {item.n}</span>
+                <span className="text-gray-600">→</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Support & Legal */}
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <h3 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-2">Support</h3>
+            <div className="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden divide-y divide-[#333]">
+              {['Help & FAQ', 'Chat with Support', 'Terms & Conditions', 'Privacy Policy'].map(item => (
+                <div key={item} className="px-3 py-2.5 active:bg-[#222] text-[12px] cursor-pointer hover:text-[#F5C842] transition-colors">
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h3 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-2">Legal</h3>
+            <div className="bg-[#1A1A1A] border border-[#333] rounded-xl overflow-hidden divide-y divide-[#333]">
+              {['Proof of Safety →', 'Nominee Details →', 'Policies →'].map(item => (
+                <div key={item} onClick={() => { if(item === 'Proof of Safety →') navigate('/proof') }} className="px-3 py-2.5 active:bg-[#222] text-[12px] cursor-pointer hover:text-[#F5C842] transition-colors">
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+      </motion.div>
+
+      {/* Socials & Logout */}
+      <motion.div {...fadeUp(0.5)} className="pt-6 pb-4 text-center">
+        <h3 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-4">Contact Details</h3>
+        <div className="flex justify-center flex-wrap gap-4 text-sm text-gray-400 mb-8 px-4">
+          <a href="#" className="flex items-center gap-1.5 hover:text-[#F5C842]"><span className="text-lg">💬</span> WhatsApp</a>
+          <a href="#" className="flex items-center gap-1.5 hover:text-[#F5C842]"><span className="text-lg">📷</span> Instagram</a>
+          <a href="#" className="flex items-center gap-1.5 hover:text-[#F5C842]"><span className="text-lg">🐦</span> Twitter/X</a>
+          <a href="#" className="flex items-center gap-1.5 hover:text-[#F5C842]"><span className="text-lg">▶️</span> YouTube</a>
+        </div>
+        <button onClick={() => navigate('/login')} className="text-red-500 font-bold text-sm hover:underline py-2">
           Log Out
         </button>
-        <p className="text-center text-[10px] text-text-muted py-4">GOLDe5 v3.0.0 · SpixCapital · RBI Compliant</p>
+        <p className="text-[10px] text-gray-600 mt-6 font-space">GOLDe5 v3.0.0 · SpixCapital · RBI Compliant</p>
       </motion.div>
+
     </div>
   )
 }
