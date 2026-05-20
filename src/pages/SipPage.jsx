@@ -1,147 +1,219 @@
-import { useState, useMemo } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { useAppStore } from '../store/useAppStore'
+import { useLocation, useNavigate } from 'react-router-dom'
 
-const fadeUp = (delay = 0) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { delay, duration: 0.4 } })
+const fadeUp = (delay = 0) => ({ 
+  initial: { opacity: 0, y: 15 }, 
+  animate: { opacity: 1, y: 0 }, 
+  transition: { delay, duration: 0.4 } 
+})
 
 export default function SipPage() {
-  const [tab, setTab] = useState('Calculator')
-  const [metal, setMetal] = useState('Gold 🟡')
-  const [sipName, setSipName] = useState('')
-  const [amount, setAmount] = useState(5000)
-  const [freq, setFreq] = useState('Monthly')
-  const [duration, setDuration] = useState('3Y')
+  const navigate = useNavigate()
+  const location = useLocation()
+  const incoming = location.state || null
 
-  const goldPrice = 9403
-  const silverPrice = 103.93
+  // Active Tab state: 'SIP' or 'Coins'
+  const [activeTab, setActiveTab] = useState('SIP')
 
-  const projected = useMemo(() => {
-    let price = metal === 'Gold 🟡' ? goldPrice : silverPrice
-    let timesPerYear = freq === 'Daily' ? 365 : freq === 'Weekly' ? 52 : 12
-    let years = parseInt(duration)
-    let totalInvested = amount * timesPerYear * years
-    // Assume 12% return
-    let estimatedReturns = totalInvested * 0.35 // rough approx for 3-5 years
-    let totalValue = totalInvested + estimatedReturns
-    let grams = totalValue / price
-    return { invested: totalInvested, returns: estimatedReturns, value: totalValue, grams }
-  }, [metal, amount, freq, duration])
+  // Mock Active SIP list
+  const [sips, setSips] = useState(() => {
+    const list = [
+      {
+        id: 1,
+        amount: 2500,
+        frequency: 'Monthly',
+        metalType: 'Gold',
+        startDate: '2026-04-10',
+        nextDeduction: '2026-06-10'
+      },
+      {
+        id: 2,
+        amount: 500,
+        frequency: 'Weekly',
+        metalType: 'Silver',
+        startDate: '2026-05-01',
+        nextDeduction: '2026-05-24'
+      }
+    ]
+    
+    // Add incoming SIP if redirected from Home
+    if (incoming && incoming.amount) {
+      list.unshift({
+        id: Date.now(),
+        amount: incoming.amount,
+        frequency: incoming.freq || 'Daily',
+        metalType: incoming.metal || 'Gold',
+        startDate: new Date().toISOString().split('T')[0],
+        nextDeduction: new Date(Date.now() + 86400000).toISOString().split('T')[0] // tomorrow
+      })
+    }
+    return list
+  })
+
+  // Mock Coins & Bars Purchased
+  const purchasedCoins = [
+    {
+      id: 1,
+      name: 'Augmont 1Gm Gold Coin (999.9 Purity)',
+      metal: 'Gold',
+      qty: 2,
+      purchaseDate: '2026-03-15',
+      status: 'Stored in Vault'
+    },
+    {
+      id: 2,
+      name: '10Gm Silver Coin (999 Purity)',
+      metal: 'Silver',
+      qty: 5,
+      purchaseDate: '2026-04-20',
+      status: 'Stored in Vault'
+    },
+    {
+      id: 3,
+      name: 'Augmont 0.5Gm Gold Coin',
+      metal: 'Gold',
+      qty: 1,
+      purchaseDate: '2026-05-05',
+      status: 'Delivered'
+    }
+  ]
 
   return (
-    <div className="space-y-6 pb-6 font-sora text-white bg-[#0A0A0A] min-h-screen -m-4 p-4">
+    <div className="space-y-6 pb-24 text-white bg-[#0B0B0B] min-h-screen font-sans -m-4 p-4 max-w-[430px] mx-auto overflow-x-hidden relative">
       
-      {/* Tabs */}
-      <div className="flex bg-[#111] p-1 rounded-xl">
-        {['Calculator', 'Plans (0)', 'Goals (0)'].map(t => (
-          <button key={t} onClick={() => setTab(t)} className={`flex-1 py-2.5 rounded-lg text-[12px] font-bold ${tab === t ? 'bg-[#F5C842] text-[#0A0A0A] shadow-md' : 'text-gray-400'}`}>
-            {t}
-          </button>
-        ))}
+      {/* Top Navigation Header */}
+      <div className="flex items-center gap-4 border-b border-[#FFB800]/10 pb-4 mb-2">
+        <button 
+          onClick={() => navigate(-1)} 
+          className="w-10 h-10 rounded-xl bg-[#1A1A1A] border border-[#FFB800]/20 flex items-center justify-center text-[#FFB800] active:scale-95 transition-all"
+        >
+          ←
+        </button>
+        <div>
+          <h2 className="text-lg font-black text-white">SIP Portal</h2>
+          <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Coins & Bars</p>
+        </div>
       </div>
 
-      {tab === 'Calculator' && (
-        <motion.div {...fadeUp(0)} className="space-y-6">
-          {/* Metal Toggle */}
-          <div className="flex bg-[#111] p-1 rounded-xl border border-[#333]">
-            {['Gold 🟡', 'Silver ⚪'].map(m => (
-              <button key={m} onClick={() => setMetal(m)} className={`flex-1 py-2.5 rounded-lg text-[13px] font-bold ${metal === m ? 'bg-[#333] text-white' : 'text-gray-500'}`}>
-                {m}
+      {/* Two Tabs: [SIP] [Coins & Bars] */}
+      <div className="flex bg-[#1A1A1A] p-1.5 rounded-[12px] border border-[#FFB800]/10">
+        <button 
+          onClick={() => setActiveTab('SIP')} 
+          className={`flex-1 py-2.5 rounded-[8px] text-xs font-bold transition-all duration-200 ${activeTab === 'SIP' ? 'bg-[#FFB800] text-black shadow-md' : 'text-gray-400 hover:text-white'}`}
+        >
+          SIP
+        </button>
+        <button 
+          onClick={() => setActiveTab('Coins')} 
+          className={`flex-1 py-2.5 rounded-[8px] text-xs font-bold transition-all duration-200 ${activeTab === 'Coins' ? 'bg-[#FFB800] text-black shadow-md' : 'text-gray-400 hover:text-white'}`}
+        >
+          Coins & Bars
+        </button>
+      </div>
+
+      {/* SIP Tab List */}
+      {activeTab === 'SIP' && (
+        <motion.div {...fadeUp(0)} className="space-y-4">
+          {sips.length === 0 ? (
+            <div className="text-center py-20 bg-[#1A1A1A] rounded-2xl border border-[#FFB800]/10 p-6">
+              <span className="text-5xl block mb-4">🔄</span>
+              <h3 className="text-base font-bold mb-2">No Active SIP Plans Yet</h3>
+              <p className="text-xs text-gray-400 mb-6 max-w-[240px] mx-auto leading-relaxed">
+                Start your gold or silver SIP with as little as Rs 100 today.
+              </p>
+              <button 
+                onClick={() => navigate('/portfolio')} 
+                className="h-[44px] px-8 bg-[#FFB800] hover:bg-[#D4A017] text-black font-bold text-xs rounded-[12px] shadow-lg shadow-[#FFB800]/15 transition-transform active:scale-95"
+              >
+                Start SIP From Home
               </button>
-            ))}
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <label className="text-[11px] text-gray-400 font-bold mb-2 block uppercase">SIP Name (Optional)</label>
-              <input type="text" placeholder="e.g. Wedding Fund" value={sipName} onChange={(e) => setSipName(e.target.value)} className="w-full bg-[#1A1A1A] border border-[#333] rounded-xl p-3.5 text-sm outline-none focus:border-[#F5C842]" />
             </div>
-
-            <div>
-              <label className="flex justify-between text-[11px] text-gray-400 font-bold mb-2 uppercase">
-                <span>Amount</span>
-                <span className="text-[#F5C842] font-space text-sm">₹{amount.toLocaleString('en-IN')}</span>
-              </label>
-              <input type="range" min="100" max="50000" step="100" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="w-full accent-[#F5C842] h-2 bg-[#333] rounded-lg appearance-none cursor-pointer" />
-              <p className="text-[10px] text-gray-500 mt-2 text-right">~{(amount / (metal === 'Gold 🟡' ? goldPrice : silverPrice)).toFixed(4)}g per deposit</p>
-            </div>
-
-            <div>
-              <label className="text-[11px] text-gray-400 font-bold mb-2 block uppercase">Frequency</label>
-              <div className="flex gap-2">
-                {['Daily', 'Weekly', 'Monthly'].map(f => (
-                  <button key={f} onClick={() => setFreq(f)} className={`flex-1 py-2.5 rounded-xl border text-[12px] font-bold ${freq === f ? 'bg-[#1A1200] border-[#D4A017] text-[#F5C842]' : 'bg-[#1A1A1A] border-[#333] text-gray-400'}`}>
-                    {f}
-                  </button>
-                ))}
+          ) : (
+            <>
+              <div className="flex justify-between items-center px-1">
+                <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Active SIPs ({sips.length})</span>
+                {incoming && (
+                  <span className="text-[9px] bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full border border-green-500/20 font-bold">
+                    ✓ New SIP Active
+                  </span>
+                )}
               </div>
-            </div>
 
-            <div>
-              <label className="text-[11px] text-gray-400 font-bold mb-2 block uppercase">Duration</label>
-              <div className="flex gap-2">
-                {['1Y', '3Y', '5Y', '10Y'].map(d => (
-                  <button key={d} onClick={() => setDuration(d)} className={`flex-1 py-2.5 rounded-xl border text-[12px] font-bold ${duration === d ? 'bg-[#1A1200] border-[#D4A017] text-[#F5C842]' : 'bg-[#1A1A1A] border-[#333] text-gray-400'}`}>
-                    {d}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+              {sips.map((sip) => (
+                <div 
+                  key={sip.id} 
+                  className="bg-[#1A1A1A] rounded-2xl p-5 border border-[#FFB800]/15 relative overflow-hidden"
+                >
+                  {/* Metal indicator badge */}
+                  <div className="absolute top-4 right-4 flex items-center gap-1 bg-[#0B0B0B] px-3 py-1 rounded-full border border-[#FFB800]/10">
+                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: sip.metalType === 'Gold' ? '#FFB800' : '#BDC3C7' }}></span>
+                    <span className="text-[10px] font-bold text-white uppercase">{sip.metalType}</span>
+                  </div>
 
-          <div className="bg-[linear-gradient(135deg,#1A1200,#2A1E00)] border border-[#D4A017] p-5 rounded-2xl">
-            <p className="text-[12px] text-[#F5C842]/80 font-bold uppercase mb-1">Projected Value</p>
-            <p className="text-3xl font-space font-black text-[#F5C842] mb-4">₹{projected.value.toLocaleString('en-IN', {maximumFractionDigits:0})}</p>
-            
-            <div className="space-y-2">
-              <div className="flex justify-between text-[12px]">
-                <span className="text-gray-400">Total Invested</span>
-                <span className="font-space font-bold">₹{projected.invested.toLocaleString('en-IN')}</span>
-              </div>
-              <div className="flex justify-between text-[12px]">
-                <span className="text-gray-400">Estimated Returns</span>
-                <span className="font-space font-bold text-green-400">+₹{projected.returns.toLocaleString('en-IN', {maximumFractionDigits:0})}</span>
-              </div>
-              <div className="flex justify-between text-[12px] pt-2 border-t border-[#D4A017]/20">
-                <span className="text-gray-400">Total {metal.split(' ')[0]}</span>
-                <span className="font-space font-bold text-[#F5C842]">{projected.grams.toFixed(2)}g</span>
-              </div>
-            </div>
-          </div>
+                  <p className="text-[9px] text-gray-500 uppercase tracking-widest font-bold mb-1">
+                    SIP Installment
+                  </p>
+                  <p className="text-2xl font-black text-[#FFB800] mb-4">
+                    ₹{sip.amount.toLocaleString('en-IN')}{' '}
+                    <span className="text-xs font-normal text-gray-400">/ {sip.frequency}</span>
+                  </p>
 
-          <button className="w-full h-[48px] bg-[#F5C842] text-[#0A0A0A] rounded-[12px] font-bold text-[15px] shadow-[0_4px_15px_rgba(245,200,66,0.3)] active:scale-95 transition-transform">
-            🚀 Start SIP — ₹{amount.toLocaleString('en-IN')} {freq}
-          </button>
+                  <div className="grid grid-cols-2 gap-y-2.5 pt-3 border-t border-[#FFB800]/10 text-xs">
+                    <div>
+                      <p className="text-[9px] text-gray-500 uppercase">Start Date</p>
+                      <p className="font-semibold text-white">{sip.startDate}</p>
+                    </div>
+                    <div>
+                      <p className="text-[9px] text-gray-500 uppercase">Next Auto-debit</p>
+                      <p className="font-semibold text-white">{sip.nextDeduction}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+
+              <button 
+                onClick={() => navigate('/portfolio')} 
+                className="w-full h-[48px] border border-[#FFB800]/30 hover:bg-[#FFB800]/5 text-[#FFB800] rounded-[12px] font-bold text-xs transition-colors mt-2"
+              >
+                + Create Another SIP Plan
+              </button>
+            </>
+          )}
         </motion.div>
       )}
 
-      {tab === 'Plans (0)' && (
-        <motion.div {...fadeUp()} className="text-center py-20">
-          <div className="text-6xl mb-4 opacity-50">🔄</div>
-          <h3 className="text-lg font-bold mb-2">No active SIP plans yet.</h3>
-          <p className="text-gray-400 text-sm mb-6">Start your first SIP!</p>
-          <button onClick={() => setTab('Calculator')} className="h-[48px] px-8 bg-[#F5C842] text-[#0A0A0A] rounded-[12px] font-bold text-[15px] shadow-[0_4px_15px_rgba(245,200,66,0.3)] active:scale-95 transition-transform">
-            Start SIP
-          </button>
-        </motion.div>
-      )}
+      {/* Coins & Bars Purchased Tab List */}
+      {activeTab === 'Coins' && (
+        <motion.div {...fadeUp(0)} className="space-y-4">
+          <div className="flex justify-between items-center px-1">
+            <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Your Vault Inventory ({purchasedCoins.length})</span>
+          </div>
 
-      {tab === 'Goals (0)' && (
-        <motion.div {...fadeUp()} className="space-y-4">
-          <p className="text-sm text-gray-400 mb-4">Select a goal to start saving</p>
-          {[
-            { n: 'Vehicle', i: '🚗' }, { n: 'Kids Education', i: '📚' },
-            { n: 'Family Marriage', i: '💍' }, { n: 'Travel', i: '✈️' }, { n: 'Retirement', i: '👴' }
-          ].map(g => (
-            <div key={g.n} className="bg-[#1A1A1A] border border-[#333] p-4 rounded-xl flex items-center gap-4">
-              <div className="w-12 h-12 bg-[#111] rounded-lg flex items-center justify-center text-2xl border border-[#222]">{g.i}</div>
-              <div className="flex-1">
-                <h4 className="font-bold">{g.n}</h4>
-                <div className="flex gap-2 mt-2">
-                  <input type="text" placeholder="Target ₹" className="bg-[#0A0A0A] border border-[#333] rounded px-2 py-1 text-xs w-20 outline-none" />
-                  <input type="text" placeholder="Years" className="bg-[#0A0A0A] border border-[#333] rounded px-2 py-1 text-xs w-16 outline-none" />
+          {purchasedCoins.map((coin) => (
+            <div 
+              key={coin.id} 
+              className="bg-[#1A1A1A] rounded-2xl p-4.5 border border-[#FFB800]/10 flex items-center justify-between"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-[#0B0B0B] rounded-xl flex items-center justify-center border border-[#FFB800]/15">
+                  {coin.metal === 'Gold' ? (
+                    <span className="text-2xl">🪙</span>
+                  ) : (
+                    <span className="text-2xl">🥈</span>
+                  )}
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-white leading-snug line-clamp-1">{coin.name}</h4>
+                  <p className="text-[9px] text-gray-500 mt-1">Purchased: {coin.purchaseDate}</p>
                 </div>
               </div>
-              <button className="text-[#F5C842] text-sm font-bold bg-[#1A1200] px-3 py-1.5 rounded-lg border border-[#D4A017]">Set</button>
+              <div className="text-right">
+                <p className="text-xs font-black text-[#FFB800]">{coin.qty} Qty</p>
+                <span className="inline-block text-[8px] bg-green-500/10 text-green-400 border border-green-500/20 px-2 py-0.5 rounded-full mt-1.5 font-bold">
+                  {coin.status}
+                </span>
+              </div>
             </div>
           ))}
         </motion.div>

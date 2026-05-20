@@ -1,39 +1,39 @@
 @import "tailwindcss";
 
 @theme {
-  --color-primary: #D4AF37;
-  --color-primary-dark: #B8960F;
-  --color-primary-light: #F6C453;
-  --color-primary-muted: #D97706;
-  --color-gold-bright: #F59E0B;
-  --color-gold-gradient-start: #FBBF24;
-  --color-gold-gradient-mid: #D4AF37;
-  --color-gold-gradient-end: #92400E;
+  --color-primary: #FFB800;
+  --color-primary-dark: #D4AF37;
+  --color-primary-light: #FFE082;
+  --color-primary-muted: #FFB800;
+  --color-gold-bright: #FFB800;
+  --color-gold-gradient-start: #FFE082;
+  --color-gold-gradient-mid: #FFB800;
+  --color-gold-gradient-end: #D4AF37;
 
-  --color-bg-primary: #050505;
-  --color-bg-secondary: #0A0A0A;
-  --color-bg-card: #101010;
-  --color-bg-card-hover: #151515;
+  --color-bg-primary: #0B0B0B;
+  --color-bg-secondary: #111111;
+  --color-bg-card: #1A1A1A;
+  --color-bg-card-hover: #222222;
   --color-bg-elevated: #161616;
   --color-bg-surface: #1E1E1E;
-  --color-bg-input: #121212;
+  --color-bg-input: #111111;
 
   --color-text-primary: #FFFFFF;
-  --color-text-secondary: #8B8B8B;
+  --color-text-secondary: #A0A0A0;
   --color-text-muted: #71717A;
-  --color-text-accent: #D4AF37;
+  --color-text-accent: #FFB800;
 
-  --color-border-default: rgba(255,255,255,0.08);
-  --color-border-hover: rgba(255,255,255,0.15);
-  --color-border-active: #D4AF37;
+  --color-border-default: rgba(255,184,0,0.1);
+  --color-border-hover: rgba(255,184,0,0.25);
+  --color-border-active: #FFB800;
 
   --color-success: #22C55E;
   --color-error: #EF4444;
-  --color-warning: #F59E0B;
+  --color-warning: #FFB800;
   --color-info: #3B82F6;
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Inter', system-ui, sans-serif;
+  --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
+  --font-display: 'Poppins', system-ui, sans-serif;
 
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
@@ -157,4 +157,18 @@
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee 30s linear infinite;
+}
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
