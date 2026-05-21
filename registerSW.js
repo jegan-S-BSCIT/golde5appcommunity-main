@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/golde5appcommunity-main/sw.js', { scope: '/golde5appcommunity-main/' })})}
