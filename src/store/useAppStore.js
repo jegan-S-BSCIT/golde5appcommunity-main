@@ -54,10 +54,17 @@ export const useAppStore = create((set, get) => ({
                transactions: [
                  { id: 1, type: 'buy', title: 'Buy Gold', date: 'May 05, 2025', detail: '2.5g @ ₹9,200/g', amount: -23000, status: 'Completed' },
                ],
-               activeSIPs: [],
+               activeSIPs: [
+                 { id: 1, name: 'Gold Monthly SIP', amount: 2500, frequency: 'Monthly', metalType: 'Gold', startDate: 'May 10, 2026', nextDate: 'Jun 10', status: 'active' },
+                 { id: 2, name: 'Silver Weekly SIP', amount: 500, frequency: 'Weekly', metalType: 'Silver', startDate: 'May 01, 2026', nextDate: 'May 24', status: 'active' }
+               ],
                goals: [],
                cart: [],
-               notifications: []
+               notifications: [
+                 { id: 1, title: 'Gold Price Drops by 0.5%!', body: 'Gold prices are down today. Start a quick purchase or top up your active SIP before they rebound.', time: '2 hours ago', read: false, icon: '📈' },
+                 { id: 2, title: 'SIP Installment Success', body: 'Your weekly SIP installment of ₹500 has been debited. 0.058 gm Gold credited to your vault.', time: 'Yesterday', read: false, icon: '🔄' },
+                 { id: 3, title: 'Security Login Attempt', body: 'A login request was made on your GOLDe5 account from Chrome on Windows at 10:14 AM.', time: '2 days ago', read: true, icon: '🔐' }
+               ]
              }
           }
           const userDoc = data[uid]

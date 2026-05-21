@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useAppStore } from '../store/useAppStore'
 import toast from 'react-hot-toast'
@@ -13,16 +13,21 @@ const paymentMethods = [
 
 export default function PaymentPage() {
   const navigate = useNavigate()
-  const { getCartTotal, clearCart, buyGold, addTransaction, addNotification, holdings, cart } = useAppStore()
-  const total     = getCartTotal()
-  const gst       = Math.round(total * 0.03 * 100) / 100
-  const grandTotal = Math.round((total + gst) * 100) / 100
+  const location = useLocation()
+  const state = location.state || {}
+  const { getCartTotal, holdings, cart } = useAppStore()
+  
+  const total = state.basePrice !== undefined ? state.basePrice : getCartTotal()
+  const gst = state.gst !== undefined ? state.gst : Math.round(total * 0.03 * 100) / 100
+  const makingCharges = state.makingCharges !== undefined ? state.makingCharges : 0
+  const insurance = state.insurance !== undefined ? state.insurance : 0
+  const grandTotal = state.amount !== undefined ? state.amount : Math.round((total + gst + makingCharges + insurance) * 100) / 100
 
   const [method, setMethod]   = useState('wallet')
   const [upiId, setUpiId]     = useState('')
   const [processing, setProcessing] = useState(false)
 
-  const handlePay = async () => {
+  const handlePay = () => {
     if (method === 'upi' && !upiId.includes('@')) {
       toast.error('Enter a valid UPI ID (e.g. name@upi)')
       return
@@ -32,14 +37,19 @@ export default function PaymentPage() {
       return
     }
     setProcessing(true)
-    navigate('/processing')
-    // Simulate processing
-    await new Promise(r => setTimeout(r, 2200))
-    // Record purchase
-    buyGold(grandTotal)
-    clearCart()
-    addNotification({ title: 'Order Confirmed ✅', body: `Payment of ₹${grandTotal.toLocaleString('en-IN')} processed via ${paymentMethods.find(m => m.id === method)?.label}`, icon: '🛒' })
-    navigate('/success')
+    navigate('/processing', {
+      state: {
+        grandTotal,
+        gst,
+        makingCharges,
+        insurance,
+        method,
+        totalCoins: state.totalCoins || cart.reduce((sum, item) => sum + item.qty, 0),
+        totalQtyGrams: state.totalQtyGrams || 0.1,
+        isCartCheckout: state.isCartCheckout !== undefined ? state.isCartCheckout : true,
+        upiId: method === 'upi' ? upiId : null
+      }
+    })
   }
 
   return (

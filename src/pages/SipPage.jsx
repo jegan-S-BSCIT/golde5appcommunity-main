@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { useAppStore } from '../store/useAppStore'
 
 const fadeUp = (delay = 0) => ({ 
   initial: { opacity: 0, y: 15 }, 
@@ -16,40 +17,24 @@ export default function SipPage() {
   // Active Tab state: 'SIP' or 'Coins'
   const [activeTab, setActiveTab] = useState('SIP')
 
-  // Mock Active SIP list
-  const [sips, setSips] = useState(() => {
-    const list = [
-      {
-        id: 1,
-        amount: 2500,
-        frequency: 'Monthly',
-        metalType: 'Gold',
-        startDate: '2026-04-10',
-        nextDeduction: '2026-06-10'
-      },
-      {
-        id: 2,
-        amount: 500,
-        frequency: 'Weekly',
-        metalType: 'Silver',
-        startDate: '2026-05-01',
-        nextDeduction: '2026-05-24'
-      }
-    ]
-    
-    // Add incoming SIP if redirected from Home
+  // Zustand Store
+  const { activeSIPs, createSIP, pauseSIP, deleteSIP } = useAppStore()
+
+  // Add incoming SIP if redirected from Home
+  useEffect(() => {
     if (incoming && incoming.amount) {
-      list.unshift({
-        id: Date.now(),
+      createSIP({
+        name: incoming.name || `${incoming.metal} ${incoming.freq} SIP`,
         amount: incoming.amount,
         frequency: incoming.freq || 'Daily',
         metalType: incoming.metal || 'Gold',
-        startDate: new Date().toISOString().split('T')[0],
-        nextDeduction: new Date(Date.now() + 86400000).toISOString().split('T')[0] // tomorrow
       })
+      // Clear navigation state to prevent duplicate creation on page reload
+      navigate(location.pathname, { replace: true, state: null })
     }
-    return list
-  })
+  }, [incoming, createSIP, navigate, location.pathname])
+
+  const sips = activeSIPs || []
 
   // Mock Coins & Bars Purchased
   const purchasedCoins = [
@@ -152,22 +137,42 @@ export default function SipPage() {
                   </div>
 
                   <p className="text-[9px] text-gray-500 uppercase tracking-widest font-bold mb-1">
-                    SIP Installment
+                    SIP Installment {sip.status === 'paused' && <span className="text-red-400 font-bold ml-1.5">(Paused)</span>}
                   </p>
                   <p className="text-2xl font-black text-[#FFB800] mb-4">
                     ₹{sip.amount.toLocaleString('en-IN')}{' '}
                     <span className="text-xs font-normal text-gray-400">/ {sip.frequency}</span>
                   </p>
 
-                  <div className="grid grid-cols-2 gap-y-2.5 pt-3 border-t border-[#FFB800]/10 text-xs">
+                  <div className="grid grid-cols-2 gap-y-2.5 pt-3 border-t border-[#FFB800]/10 text-xs mb-4">
                     <div>
                       <p className="text-[9px] text-gray-500 uppercase">Start Date</p>
                       <p className="font-semibold text-white">{sip.startDate}</p>
                     </div>
                     <div>
                       <p className="text-[9px] text-gray-500 uppercase">Next Auto-debit</p>
-                      <p className="font-semibold text-white">{sip.nextDeduction}</p>
+                      <p className="font-semibold text-white">{sip.nextDate || sip.nextDeduction}</p>
                     </div>
+                  </div>
+
+                  {/* Actions: Pause/Resume and Cancel */}
+                  <div className="flex gap-2 border-t border-[#FFB800]/10 pt-3">
+                    <button
+                      onClick={() => pauseSIP(sip.id)}
+                      className={`flex-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors ${
+                        sip.status === 'paused' 
+                          ? 'bg-green-500/10 border-green-500/30 text-green-400 hover:bg-green-500/20' 
+                          : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400 hover:bg-yellow-500/20'
+                      }`}
+                    >
+                      {sip.status === 'paused' ? 'Resume' : 'Pause'}
+                    </button>
+                    <button
+                      onClick={() => deleteSIP(sip.id)}
+                      className="flex-1 py-1.5 rounded-lg text-[10px] font-bold bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 transition-colors"
+                    >
+                      Cancel SIP
+                    </button>
                   </div>
                 </div>
               ))}

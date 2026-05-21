@@ -3,12 +3,35 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
 import toast from 'react-hot-toast'
-import { 
-  GoldCoinIcon, 
-  SilverCoinIcon, 
-  GoldBarIcon, 
-  SilverBarIcon 
-} from '../components/MetallicIcons'
+
+function ProductImage({ src, alt, className = "" }) {
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+
+  return (
+    <div className={`relative overflow-hidden bg-[#1A1A1A] flex items-center justify-center ${className}`}>
+      {loading && !error && (
+        <div className="absolute inset-0 shimmer bg-[#222] flex items-center justify-center">
+          <div className="w-5 h-5 border border-[#FFB800]/25 border-t-[#FFB800] rounded-full animate-spin" />
+        </div>
+      )}
+      {error ? (
+        <div className="absolute inset-0 bg-[#FFB800]/10 flex flex-col items-center justify-center border border-[#FFB800]/20 rounded-xl">
+          <span className="text-2xl filter drop-shadow-md select-none">🪙</span>
+          <span className="text-[8px] text-[#FFB800] uppercase font-bold tracking-widest mt-1">GOLDe5</span>
+        </div>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          onLoad={() => setLoading(false)}
+          onError={() => setError(true)}
+          className={`w-full h-full object-cover transition-opacity duration-300 ${loading ? 'opacity-0' : 'opacity-100'}`}
+        />
+      )}
+    </div>
+  )
+}
 
 const fadeUp = (delay = 0) => ({ 
   initial: { opacity: 0, y: 15 }, 
@@ -30,16 +53,186 @@ export default function ProductDetailPage() {
 
   // Full product catalog mapped for detail screen
   const products = [
-    { id: 2, name: 'Augmont 0.1Gm Gold Coin (999 Purity)', price: 1937.00, weight: '0.1g', type: 'Gold', sku: 'AUG-GLD-01', purity: '24K (999.9)', isSilver: false },
-    { id: 3, name: 'Augmont 0.5Gm Gold Coin (999 Purity)', price: 8351.00, weight: '0.5g', type: 'Gold', sku: 'AUG-GLD-05', purity: '24K (999.9)', isSilver: false },
-    { id: 4, name: '1Gm Gold Coin (999 Purity)', price: 16368.00, weight: '1g', type: 'Gold', sku: 'AUG-GLD-10', purity: '24K (999.9)', isSilver: false },
-    { id: 5, name: 'AUGMONT 1G Bar', price: 16368.00, weight: '1g', type: 'Gold', sku: 'AUG-BAR-10', purity: '24K (999.9)', isSilver: false },
-    { id: 7, name: '10Gm Silver Coin (999 Purity)', price: 3133.00, weight: '10g', type: 'Silver', sku: 'AUG-SLV-10', purity: '999 Fine', isSilver: true },
-    { id: 8, name: '20Gm Silver Coin (999 Purity)', price: 6266.00, weight: '20g', type: 'Silver', sku: 'AUG-SLV-20', purity: '999 Fine', isSilver: true },
-    { id: 9, name: 'Kalyan Jewellers Voucher', price: 5000.00, weight: 'Voucher', type: 'Gold', sku: 'KLY-VCH-5K', purity: 'Jewellery Value', isSilver: false },
-    { id: 10, name: 'Caratlane E-Gift Card', price: 10000.00, weight: 'Voucher', type: 'Gold', sku: 'CRT-VCH-10K', purity: 'Jewellery Value', isSilver: false },
-    { id: 11, name: 'Kalyan Gold Bracelet', price: 135000.00, weight: '20g', type: 'Gold', sku: 'KLY-BRC-20', purity: '22K (916)', isSilver: false },
-    { id: 12, name: 'Caratlane Gold Chain', price: 70000.00, weight: '10g', type: 'Gold', sku: 'CRT-CHN-10', purity: '22K (916)', isSilver: false }
+    { 
+      id: 2, 
+      name: 'Augmont 0.1Gm Gold Coin (999 Purity)', 
+      price: 1937.00, 
+      weight: '0.1g', 
+      type: 'Gold', 
+      sku: 'AUG-GLD-01', 
+      purity: '24K (999.9)', 
+      isSilver: false,
+      images: [
+        'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1609554496796-c345a5335ceb?w=400'
+      ]
+    },
+    { 
+      id: 3, 
+      name: 'Augmont 0.5Gm Gold Coin (999 Purity)', 
+      price: 8351.00, 
+      weight: '0.5g', 
+      type: 'Gold', 
+      sku: 'AUG-GLD-05', 
+      purity: '24K (999.9)', 
+      isSilver: false,
+      images: [
+        'https://images.unsplash.com/photo-1609554496796-c345a5335ceb?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400'
+      ]
+    },
+    { 
+      id: 4, 
+      name: '1Gm Gold Coin (999 Purity)', 
+      price: 16368.00, 
+      weight: '1g', 
+      type: 'Gold', 
+      sku: 'AUG-GLD-10', 
+      purity: '24K (999.9)', 
+      isSilver: false,
+      images: [
+        'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1609554496796-c345a5335ceb?w=400'
+      ]
+    },
+    { 
+      id: 5, 
+      name: 'AUGMONT 1G Bar', 
+      price: 16368.00, 
+      weight: '1g', 
+      type: 'Gold', 
+      sku: 'AUG-BAR-10', 
+      purity: '24K (999.9)', 
+      isSilver: false,
+      images: [
+        'https://images.unsplash.com/photo-1574607383476-f517f562d47e?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1609554496796-c345a5335ceb?w=400'
+      ]
+    },
+    { 
+      id: 7, 
+      name: '10Gm Silver Coin (999 Purity)', 
+      price: 3133.00, 
+      weight: '10g', 
+      type: 'Silver', 
+      sku: 'AUG-SLV-10', 
+      purity: '999 Fine', 
+      isSilver: true,
+      images: [
+        'https://images.unsplash.com/photo-1607863680198-23d4b2565df0?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400'
+      ]
+    },
+    { 
+      id: 8, 
+      name: '20Gm Silver Coin (999 Purity)', 
+      price: 6266.00, 
+      weight: '20g', 
+      type: 'Silver', 
+      sku: 'AUG-SLV-20', 
+      purity: '999 Fine', 
+      isSilver: true,
+      images: [
+        'https://images.unsplash.com/photo-1607863680198-23d4b2565df0?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400'
+      ]
+    },
+    { 
+      id: 13, 
+      name: '50Gm Silver Bar (999 Purity)', 
+      price: 15665.00, 
+      weight: '50g', 
+      type: 'Silver', 
+      sku: 'AUG-SLV-50', 
+      purity: '999 Fine', 
+      isSilver: true,
+      images: [
+        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1607863680198-23d4b2565df0?w=400'
+      ]
+    },
+    { 
+      id: 14, 
+      name: '100Gm Silver Bar (999 Purity)', 
+      price: 31330.00, 
+      weight: '100g', 
+      type: 'Silver', 
+      sku: 'AUG-SLV-100', 
+      purity: '999 Fine', 
+      isSilver: true,
+      images: [
+        'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1607863680198-23d4b2565df0?w=400'
+      ]
+    },
+    { 
+      id: 9, 
+      name: 'Kalyan Jewellers Voucher', 
+      price: 5000.00, 
+      weight: 'Voucher', 
+      type: 'Gold', 
+      sku: 'KLY-VCH-5K', 
+      purity: 'Jewellery Value', 
+      isSilver: false,
+      images: [
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400',
+        'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400'
+      ]
+    },
+    { 
+      id: 10, 
+      name: 'Caratlane E-Gift Card', 
+      price: 10000.00, 
+      weight: 'Voucher', 
+      type: 'Gold', 
+      sku: 'CRT-VCH-10K', 
+      purity: 'Jewellery Value', 
+      isSilver: false,
+      images: [
+        'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400'
+      ]
+    },
+    { 
+      id: 11, 
+      name: 'Kalyan Gold Bracelet', 
+      price: 135000.00, 
+      weight: '20g', 
+      type: 'Gold', 
+      sku: 'KLY-BRC-20', 
+      purity: '22K (916)', 
+      isSilver: false,
+      images: [
+        'https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1609554496796-c345a5335ceb?w=400'
+      ]
+    },
+    { 
+      id: 12, 
+      name: 'Caratlane Gold Chain', 
+      price: 70000.00, 
+      weight: '10g', 
+      type: 'Gold', 
+      sku: 'CRT-CHN-10', 
+      purity: '22K (916)', 
+      isSilver: false,
+      images: [
+        'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400',
+        'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400',
+        'https://images.unsplash.com/photo-1609554496796-c345a5335ceb?w=400'
+      ]
+    }
   ]
 
   // Find current product or fallback
@@ -131,15 +324,20 @@ export default function ProductDetailPage() {
 
       {/* 3-Image Carousel */}
       <motion.div {...fadeUp(0)} className="w-full relative">
-        <div className="h-64 bg-[#1A1A1A] rounded-[24px] flex items-center justify-center border border-[#FFB800]/10 shadow-[0_4px_12px_rgba(0,0,0,0.3)] relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-85 z-0" />
-          
+        <div className="h-64 bg-[#1A1A1A] rounded-[24px] border border-[#FFB800]/10 shadow-[0_4px_12px_rgba(0,0,0,0.3)] relative overflow-hidden">
           <AnimatePresence mode="wait">
-            <motion.div key={activeImg} initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="flex items-center justify-center z-10">
-              {renderDetailIcon(activeImg)}
+            <motion.div 
+              key={activeImg} 
+              initial={{ opacity: 0, scale: 0.98 }} 
+              animate={{ opacity: 1, scale: 1 }} 
+              exit={{ opacity: 0 }} 
+              transition={{ duration: 0.25 }}
+              className="absolute inset-0 w-full h-full"
+            >
+              <ProductImage src={product.images ? product.images[activeImg] : 'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400'} alt={`${product.name} view ${activeImg + 1}`} className="w-full h-full" />
             </motion.div>
           </AnimatePresence>
-          <div className="absolute top-4 right-4 bg-[#0B0B0B]/80 px-3 py-1 rounded-full border border-[#FFB800]/25 text-[9px] font-extrabold text-[#FFB800] z-10 uppercase tracking-widest">
+          <div className="absolute top-4 right-4 bg-[#0B0B0B]/85 px-3 py-1 rounded-full border border-[#FFB800]/25 text-[9px] font-extrabold text-[#FFB800] z-10 uppercase tracking-widest">
             {product.purity}
           </div>
         </div>

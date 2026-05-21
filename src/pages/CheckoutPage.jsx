@@ -44,22 +44,18 @@ export default function CheckoutPage() {
   const netAmount = basePrice + gst + makingCharges + insurance
 
   const handleProceed = () => {
-    // Add transaction history record
-    addTransaction({
-      type: 'buy',
-      title: 'Order Placed',
-      detail: `Bought ${totalCoins} item(s) (${totalQtyGrams}g)`,
-      amount: -netAmount
+    navigate('/payment', {
+      state: {
+        amount: netAmount,
+        basePrice,
+        gst,
+        makingCharges,
+        insurance,
+        totalCoins,
+        totalQtyGrams,
+        isCartCheckout: true
+      }
     })
-    addNotification({
-      title: 'Order Successful 📦',
-      body: `Delivery in 10-14 days. Insured ID: ${Math.random().toString(36).substring(3, 9).toUpperCase()}`,
-      icon: '🛡'
-    })
-    
-    toast.success('Order placed successfully!')
-    clearCart()
-    navigate('/success')
   }
 
   return (

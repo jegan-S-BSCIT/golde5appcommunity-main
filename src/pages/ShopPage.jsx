@@ -3,18 +3,41 @@ import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '../store/useAppStore'
 import toast from 'react-hot-toast'
-import { 
-  GoldCoinIcon, 
-  SilverCoinIcon, 
-  GoldBarIcon, 
-  SilverBarIcon 
-} from '../components/MetallicIcons'
 
 const fadeUp = (delay = 0) => ({ 
   initial: { opacity: 0, y: 15 }, 
   animate: { opacity: 1, y: 0 }, 
-  transition: { delay, duration: 0.4 } 
+  transition: { delay, duration: 0.3 } 
 })
+
+function ProductImage({ src, alt, className = "" }) {
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(false)
+
+  return (
+    <div className={`relative overflow-hidden bg-[#1A1A1A] flex items-center justify-center ${className}`}>
+      {loading && !error && (
+        <div className="absolute inset-0 shimmer bg-[#222] flex items-center justify-center">
+          <div className="w-5 h-5 border border-[#FFB800]/25 border-t-[#FFB800] rounded-full animate-spin" />
+        </div>
+      )}
+      {error ? (
+        <div className="absolute inset-0 bg-[#FFB800]/10 flex flex-col items-center justify-center border border-[#FFB800]/20 rounded-xl">
+          <span className="text-2xl filter drop-shadow-md select-none">🪙</span>
+          <span className="text-[8px] text-[#FFB800] uppercase font-bold tracking-widest mt-1">GOLDe5</span>
+        </div>
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          onLoad={() => setLoading(false)}
+          onError={() => setError(true)}
+          className={`w-full h-full object-cover transition-opacity duration-300 ${loading ? 'opacity-0' : 'opacity-100'}`}
+        />
+      )}
+    </div>
+  )
+}
 
 export default function ShopPage() {
   const navigate = useNavigate()
@@ -23,16 +46,18 @@ export default function ShopPage() {
   const { cart } = useAppStore()
   
   const products = [
-    { id: 2, name: 'Augmont 0.1Gm Gold Coin', price: 1937.00, weight: '0.1g', img: 'gold_coin', type: 'Gold', category: 'Coins', badge: 'POPULAR' },
-    { id: 3, name: 'Augmont 0.5Gm Gold Coin', price: 8351.00, weight: '0.5g', img: 'gold_coin', type: 'Gold', category: 'Coins' },
-    { id: 4, name: '1Gm Gold Coin', price: 16368.00, weight: '1g', img: 'gold_coin', type: 'Gold', category: 'Coins' },
-    { id: 5, name: 'AUGMONT 1G Bar', price: 16368.00, weight: '1g', img: 'gold_bar', type: 'Gold', category: 'Coins', badge: 'EXCLUSIVE' },
-    { id: 7, name: '10Gm Silver Coin', price: 3133.00, weight: '10g', img: 'silver_coin', type: 'Silver', category: 'Coins' },
-    { id: 8, name: '20Gm Silver Coin', price: 6266.00, weight: '20g', img: 'silver_coin', type: 'Silver', category: 'Coins' },
-    { id: 9, name: 'Kalyan Jewellers Voucher', price: 5000.00, weight: 'Voucher', img: 'voucher', type: 'Gold', category: 'Voucher', badge: 'JEWELLERY' },
-    { id: 10, name: 'Caratlane E-Gift Card', price: 10000.00, weight: 'Voucher', img: 'voucher', type: 'Gold', category: 'Voucher' },
-    { id: 11, name: 'Kalyan Gold Bracelet', price: 135000.00, weight: '20g', img: 'gold_bar', type: 'Gold', category: 'Designs', badge: 'HANDCRAFTED' },
-    { id: 12, name: 'Caratlane Gold Chain', price: 70000.00, weight: '10g', img: 'gold_bar', type: 'Gold', category: 'Designs' }
+    { id: 2, name: 'Augmont 0.1Gm Gold Coin', price: 1937.00, weight: '0.1g', img: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400', type: 'Gold', category: 'Coins', badge: 'POPULAR' },
+    { id: 3, name: 'Augmont 0.5Gm Gold Coin', price: 8351.00, weight: '0.5g', img: 'https://images.unsplash.com/photo-1609554496796-c345a5335ceb?w=400', type: 'Gold', category: 'Coins' },
+    { id: 4, name: '1Gm Gold Coin', price: 16368.00, weight: '1g', img: 'https://images.unsplash.com/photo-1610375461246-83df859d849d?w=400', type: 'Gold', category: 'Coins' },
+    { id: 5, name: 'AUGMONT 1G', price: 16368.00, weight: '1g', img: 'https://images.unsplash.com/photo-1574607383476-f517f562d47e?w=400', type: 'Gold', category: 'Coins', badge: 'EXCLUSIVE' },
+    { id: 7, name: '10Gm Silver Coin', price: 3133.00, weight: '10g', img: 'https://images.unsplash.com/photo-1607863680198-23d4b2565df0?w=400', type: 'Silver', category: 'Coins' },
+    { id: 8, name: '20Gm Silver Coin', price: 6266.00, weight: '20g', img: 'https://images.unsplash.com/photo-1607863680198-23d4b2565df0?w=400', type: 'Silver', category: 'Coins' },
+    { id: 13, name: '50Gm Silver Bar', price: 15665.00, weight: '50g', img: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400', type: 'Silver', category: 'Coins' },
+    { id: 14, name: '100Gm Silver Bar', price: 31330.00, weight: '100g', img: 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=400', type: 'Silver', category: 'Coins', badge: 'BESTSELLER' },
+    { id: 9, name: 'Kalyan Jewellers Voucher', price: 5000.00, weight: 'Voucher', img: 'https://images.unsplash.com/photo-1589758438368-0ad531db3366?w=400', type: 'Gold', category: 'Voucher', badge: 'JEWELLERY' },
+    { id: 10, name: 'Caratlane E-Gift Card', price: 10000.00, weight: 'Voucher', img: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=400', type: 'Gold', category: 'Voucher' },
+    { id: 11, name: 'Kalyan Gold Bracelet', price: 135000.00, weight: '20g', img: 'https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0?w=400', type: 'Gold', category: 'Designs', badge: 'HANDCRAFTED' },
+    { id: 12, name: 'Caratlane Gold Chain', price: 70000.00, weight: '10g', img: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=400', type: 'Gold', category: 'Designs' }
   ]
 
   const renderProductIcon = (imgKey, type, name, category) => {
@@ -188,8 +213,8 @@ export default function ShopPage() {
             )}
             
             {/* Product image container */}
-            <div className="h-20 flex items-center justify-center mb-3 mt-4">
-              {renderProductIcon(p.img, p.type, p.name, p.category)}
+            <div className="w-full aspect-square mb-3 mt-2">
+              <ProductImage src={p.img} alt={p.name} className="w-full h-full rounded-xl" />
             </div>
 
             {/* Details */}

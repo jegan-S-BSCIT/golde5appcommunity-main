@@ -4,24 +4,32 @@ import { useAppStore } from './store/useAppStore'
 import AppLayout from './layouts/AppLayout'
 import { PageLoader } from './components/SkeletonLoader'
 
-const SplashPage = lazy(() => import('./pages/SplashPage'))
-const LoginPage = lazy(() => import('./pages/LoginPage'))
-const OtpPage = lazy(() => import('./pages/OtpPage'))
-const PortfolioPage = lazy(() => import('./pages/PortfolioPage'))
-const SipPage = lazy(() => import('./pages/SipPage'))
-const ShopPage = lazy(() => import('./pages/ShopPage'))
-const CheckoutPage = lazy(() => import('./pages/CheckoutPage'))
-const PaymentPage = lazy(() => import('./pages/PaymentPage'))
-const ProcessingPage = lazy(() => import('./pages/ProcessingPage'))
-const SuccessPage = lazy(() => import('./pages/SuccessPage'))
-const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+import SplashPage from './pages/SplashPage'
+import LoginPage from './pages/LoginPage'
+import OtpPage from './pages/OtpPage'
+import PortfolioPage from './pages/PortfolioPage'
+import SipPage from './pages/SipPage'
+import ShopPage from './pages/ShopPage'
+import CheckoutPage from './pages/CheckoutPage'
+import PaymentPage from './pages/PaymentPage'
+import ProcessingPage from './pages/ProcessingPage'
+import SuccessPage from './pages/SuccessPage'
+import ProfilePage from './pages/ProfilePage'
+import MorePage from './pages/MorePage'
+import NomineePage from './pages/NomineePage'
+import KycPage from './pages/KycPage'
+import OrdersPage from './pages/OrdersPage'
+import NotificationsPage from './pages/NotificationsPage'
+import FaqsPage from './pages/FaqsPage'
+import PoliciesPage from './pages/PoliciesPage'
+import ContactPage from './pages/ContactPage'
 
-const SmsPermissionPage = lazy(() => import('./pages/SmsPermissionPage'))
-const ProductDetailPage = lazy(() => import('./pages/ProductDetailPage'))
-const ProofOfSafetyPage = lazy(() => import('./pages/ProofOfSafetyPage'))
+import SmsPermissionPage from './pages/SmsPermissionPage'
+import ProductDetailPage from './pages/ProductDetailPage'
+import ProofOfSafetyPage from './pages/ProofOfSafetyPage'
 
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard'))
-const ProtectedRoute = lazy(() => import('./components/ProtectedRoute'))
+import AdminDashboard from './pages/AdminDashboard'
+import ProtectedRoute from './components/ProtectedRoute'
 
 export default function App() {
   const initPriceEngine = useAppStore(s => s.initPriceEngine)
@@ -54,6 +62,14 @@ export default function App() {
           <Route path="/success" element={<ProtectedRoute><SuccessPage /></ProtectedRoute>} />
           <Route path="/proof" element={<ProtectedRoute><ProofOfSafetyPage /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/more" element={<ProtectedRoute><MorePage /></ProtectedRoute>} />
+          <Route path="/nominee" element={<ProtectedRoute><NomineePage /></ProtectedRoute>} />
+          <Route path="/kyc" element={<ProtectedRoute><KycPage /></ProtectedRoute>} />
+          <Route path="/orders" element={<ProtectedRoute><OrdersPage /></ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+          <Route path="/faqs" element={<ProtectedRoute><FaqsPage /></ProtectedRoute>} />
+          <Route path="/policies" element={<ProtectedRoute><PoliciesPage /></ProtectedRoute>} />
+          <Route path="/contact" element={<ProtectedRoute><ContactPage /></ProtectedRoute>} />
           
           {/* Admin Route */}
           <Route path="/admin" element={<ProtectedRoute adminOnly><AdminDashboard /></ProtectedRoute>} />

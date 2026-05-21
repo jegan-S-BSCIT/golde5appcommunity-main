@@ -1,10 +1,24 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import { useAppStore } from '../store/useAppStore'
 
 export default function ProcessingPage() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const state = location.state || {}
   const [progress, setProgress] = useState(0)
+
+  const { 
+    holdings, 
+    cart, 
+    prices, 
+    updateDocData, 
+    addTransaction, 
+    addNotification, 
+    clearCart, 
+    getProductPrice 
+  } = useAppStore()
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -12,6 +26,72 @@ export default function ProcessingPage() {
         const next = prev + Math.random() * 12 + 5
         if (next >= 100) {
           clearInterval(interval)
+
+          const grandTotal = state.grandTotal || 1937
+          const method = state.method || 'wallet'
+          const isCartCheckout = state.isCartCheckout !== false
+
+          // Update holdings in AppStore
+          const currentHoldings = { ...holdings }
+
+          // 1. Deduct wallet cash balance if paid via wallet
+          if (method === 'wallet') {
+            currentHoldings.cashBalance = Math.round((currentHoldings.cashBalance - grandTotal) * 100) / 100
+          }
+
+          // 2. If it's a cart checkout, check if digital assets need to be added to holdings
+          if (isCartCheckout) {
+            cart.forEach(item => {
+              if (item.id === 1) { // Digital Gold
+                currentHoldings.goldGrams = Math.round((currentHoldings.goldGrams + item.qty) * 10000) / 10000
+                currentHoldings.totalInvested += getProductPrice(item) * item.qty
+              } else if (item.id === 6) { // Digital Silver
+                currentHoldings.silverGrams = Math.round((currentHoldings.silverGrams + item.qty) * 100) / 100
+                currentHoldings.totalInvested += getProductPrice(item) * item.qty
+              }
+            })
+            
+            // Sync updated holdings doc
+            updateDocData({ holdings: currentHoldings })
+
+            // Add Order transaction
+            addTransaction({
+              type: 'buy',
+              title: 'Order Placed',
+              detail: `Bought ${state.totalCoins || cart.length} item(s) (${state.totalQtyGrams || 0.1}g)`,
+              amount: -grandTotal
+            })
+
+            // Add Order notification
+            addNotification({
+              title: 'Order Confirmed ✅',
+              body: `Payment of ₹${grandTotal.toLocaleString('en-IN')} processed via ${method === 'wallet' ? 'GOLDe5 Wallet' : method === 'upi' ? 'UPI' : method === 'card' ? 'Debit/Credit Card' : 'Net Banking'}`,
+              icon: '🛒'
+            })
+
+            // Clear Cart
+            clearCart()
+          } else {
+            // Direct buyGold logic (fallback)
+            const grams = grandTotal / prices.gold24k
+            currentHoldings.goldGrams = Math.round((currentHoldings.goldGrams + grams) * 10000) / 10000
+            currentHoldings.totalInvested += grandTotal
+            updateDocData({ holdings: currentHoldings })
+
+            addTransaction({
+              type: 'buy',
+              title: 'Buy Gold',
+              detail: `${grams.toFixed(4)}g @ ₹${prices.gold24k.toLocaleString('en-IN')}/g`,
+              amount: -grandTotal
+            })
+
+            addNotification({
+              title: 'Gold Purchased ✅',
+              body: `${grams.toFixed(4)}g gold added to portfolio`,
+              icon: '🪙'
+            })
+          }
+
           setTimeout(() => navigate('/success'), 600)
           return 100
         }
@@ -19,7 +99,7 @@ export default function ProcessingPage() {
       })
     }, 400)
     return () => clearInterval(interval)
-  }, [navigate])
+  }, [navigate, state, holdings, cart, prices, updateDocData, addTransaction, addNotification, clearCart, getProductPrice])
 
   return (
     <div className="min-h-dvh bg-bg-primary flex flex-col items-center justify-center px-5 relative overflow-hidden">

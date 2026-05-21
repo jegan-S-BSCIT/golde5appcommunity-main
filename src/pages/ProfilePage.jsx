@@ -1,214 +1,275 @@
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
-import { useAppStore } from '../store/useAppStore'
 import toast from 'react-hot-toast'
-import { 
-  GoldWhatsAppIcon, 
-  GoldInstagramIcon, 
-  GoldTwitterIcon, 
-  GoldYoutubeIcon, 
-  GoldLogoutIcon 
-} from '../components/MetallicIcons'
 
-const fadeUp = (delay = 0) => ({ 
-  initial: { opacity: 0, y: 15 }, 
-  animate: { opacity: 1, y: 0 }, 
-  transition: { delay, duration: 0.3 } 
-})
+const slideIn = {
+  initial: { opacity: 0, x: 50 },
+  animate: { opacity: 1, x: 0 },
+  exit: { opacity: 0, x: -50 },
+  transition: { duration: 0.3, ease: 'easeOut' }
+}
 
 export default function ProfilePage() {
   const navigate = useNavigate()
-  const { user, holdings, logout } = useAppStore()
+  const fileInputRef = useRef(null)
 
-  // Mock data fallbacks for portfolio
-  const cashBalance = holdings?.cashBalance ?? 3200
-  const goldGrams = holdings?.goldGrams ?? 8.42
-  const silverGrams = holdings?.silverGrams ?? 120.0
-  const referralBonus = 2100
-  const totalBalance = holdings?.totalInvested ?? 125000
+  // Fields
+  const [name, setName] = useState('Rahul Sharma')
+  const [email, setEmail] = useState('rahul.sharma@example.com')
+  const [dob, setDob] = useState('1995-08-15')
+  const [gender, setGender] = useState('Male')
+  const [address, setAddress] = useState('123, Gold Heights, Financial District')
+  const [city, setCity] = useState('Mumbai')
+  const [state, setState] = useState('Maharashtra')
+  const [pincode, setPincode] = useState('400001')
+  const [avatar, setAvatar] = useState('')
 
-  const handleLogout = async () => {
-    await logout()
-    toast.success('Logged out successfully')
-    navigate('/login')
+  // Load from localStorage on mount
+  useEffect(() => {
+    const savedProfile = localStorage.getItem('user_profile')
+    if (savedProfile) {
+      try {
+        const data = JSON.parse(savedProfile)
+        if (data.name) setName(data.name)
+        if (data.email) setEmail(data.email)
+        if (data.dob) setDob(data.dob)
+        if (data.gender) setGender(data.gender)
+        if (data.address) setAddress(data.address)
+        if (data.city) setCity(data.city)
+        if (data.state) setState(data.state)
+        if (data.pincode) setPincode(data.pincode)
+      } catch (e) {
+        console.error(e)
+      }
+    }
+
+    const savedAvatar = localStorage.getItem('user_avatar')
+    if (savedAvatar) {
+      setAvatar(savedAvatar)
+    }
+  }, [])
+
+  const handleAvatarClick = () => {
+    fileInputRef.current.click()
   }
 
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText('5J98DG')
-    toast.success('Referral code copied!')
+  const handleAvatarChange = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        toast.error('File size must be under 2MB')
+        return
+      }
+      const reader = new FileReader()
+      reader.onloadend = () => {
+        setAvatar(reader.result)
+        localStorage.setItem('user_avatar', reader.result)
+        toast.success('Avatar updated!')
+      }
+      reader.readAsDataURL(file)
+    }
+  }
+
+  const handleSave = (e) => {
+    e.preventDefault()
+    if (!name.trim()) {
+      toast.error('Full Name is required')
+      return
+    }
+    if (!email.trim() || !email.includes('@')) {
+      toast.error('Valid Email Address is required')
+      return
+    }
+    
+    const profileData = {
+      name,
+      email,
+      dob,
+      gender,
+      address,
+      city,
+      state,
+      pincode
+    }
+
+    localStorage.setItem('user_profile', JSON.stringify(profileData))
+    toast.success('Profile updated successfully ✓')
+    setTimeout(() => navigate('/more'), 800)
   }
 
   return (
-    <div className="space-y-6 pb-28 font-sans text-white bg-[#0B0B0B] min-h-screen -m-4 p-4 max-w-[430px] mx-auto overflow-x-hidden relative">
-      
+    <motion.div 
+      {...slideIn}
+      className="space-y-6 pb-28 font-sans text-white bg-[#0B0B0B] min-h-screen -m-4 p-4 max-w-[430px] mx-auto overflow-x-hidden relative"
+    >
       {/* Top Header */}
       <div className="flex items-center justify-between border-b border-[#FFB800]/10 pb-4 mb-2">
         <button 
-          onClick={() => navigate(-1)} 
+          onClick={() => navigate('/more')} 
           className="w-10 h-10 rounded-xl bg-[#1A1A1A] border border-[#FFB800]/25 flex items-center justify-center text-[#FFB800] active:scale-95 transition-transform"
         >
           ←
         </button>
-        <div className="text-center flex-1 mr-10">
-          <h1 className="text-base font-black text-white uppercase tracking-widest">GOLDe5</h1>
-          <p className="text-[9px] text-[#FFB800] uppercase tracking-widest font-bold">App Version v1.0.0</p>
-        </div>
+        <h1 className="text-sm font-black text-white uppercase tracking-widest flex-1 text-center mr-10">
+          Edit Profile
+        </h1>
       </div>
 
-      {/* Profile Section */}
-      <motion.div {...fadeUp(0)} className="flex items-center gap-4 bg-[#1A1A1A] border border-[#FFB800]/10 p-4.5 rounded-2xl">
-        <div className="w-14 h-14 rounded-full bg-[#FFB800] flex items-center justify-center text-black font-black text-xl shadow-[0_0_15px_rgba(255,184,0,0.2)]">
-          {(user?.name || 'Rahul').charAt(0).toUpperCase()}
-        </div>
-        <div className="flex-1">
-          <h2 className="text-base font-black text-white">{user?.name || 'Rahul Sharma'}</h2>
-          <button 
-            onClick={() => toast('Profile details loaded')}
-            className="text-[10px] text-[#FFB800] font-bold hover:underline tracking-wide uppercase mt-0.5 block"
-          >
-            View Profile
-          </button>
-        </div>
-      </motion.div>
-
-      {/* PORTFOLIO Section Card */}
-      <motion.div {...fadeUp(0.1)} className="bg-[#1A1A1A] border border-[#FFB800]/15 p-5 rounded-2xl shadow-lg relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-20 h-20 bg-[#FFB800]/5 rounded-full blur-xl pointer-events-none" />
-        <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Portfolio holdings</h3>
-        
-        <div className="space-y-3 text-xs">
-          <div className="flex justify-between border-b border-[#FFB800]/10 pb-2.5">
-            <span className="text-gray-400">Balance:</span>
-            <span className="font-bold text-white">Rs {cashBalance.toLocaleString('en-IN')}</span>
-          </div>
-          <div className="flex justify-between border-b border-[#FFB800]/10 pb-2.5">
-            <span className="text-gray-400">Saved Gold:</span>
-            <span className="font-bold text-[#FFB800]">{goldGrams} gm</span>
-          </div>
-          <div className="flex justify-between border-b border-[#FFB800]/10 pb-2.5">
-            <span className="text-gray-400">Saved Silver:</span>
-            <span className="font-bold text-white">{silverGrams} gm</span>
-          </div>
-          <div className="flex justify-between border-b border-[#FFB800]/10 pb-2.5">
-            <span className="text-gray-400">Referral Bonus:</span>
-            <span className="font-bold text-[#FFB800]">Rs {referralBonus.toLocaleString('en-IN')}</span>
-          </div>
-          <div className="flex justify-between pt-1">
-            <span className="font-black text-gray-400 uppercase tracking-wider text-[10px]">Total Balance:</span>
-            <span className="font-black text-[#FFB800] text-sm">Rs {totalBalance.toLocaleString('en-IN')}</span>
-          </div>
-        </div>
-
-        <button 
-          onClick={() => toast.success('Delivery request initiated!')}
-          className="w-full mt-5 h-[40px] bg-transparent border border-[#FFB800]/30 hover:bg-[#FFB800]/5 text-[#FFB800] rounded-[12px] text-xs font-bold transition-all"
+      {/* Avatar Changer */}
+      <div className="flex flex-col items-center justify-center py-4">
+        <div 
+          onClick={handleAvatarClick}
+          className="w-24 h-24 rounded-full bg-[#1A1A1A] border-2 border-[#FFB800]/30 overflow-hidden flex items-center justify-center cursor-pointer relative group shadow-lg shadow-[#FFB800]/5"
         >
-          Request Delivery
-        </button>
-      </motion.div>
-
-      {/* REFER & EARN Section Card */}
-      <motion.div {...fadeUp(0.2)} className="bg-[#1A1A1A] border border-[#FFB800]/15 p-5 rounded-2xl relative overflow-hidden">
-        <h3 className="text-xs font-black text-[#FFB800] uppercase tracking-wider mb-2">Refer & Earn</h3>
-        <p className="text-[11px] text-gray-400 leading-relaxed mb-4">
-          Invite friends, share your code, and earn up to 1% on their transactions when they start a SIP.
-        </p>
-
-        <div className="grid grid-cols-2 gap-3 text-center mb-4">
-          <div className="bg-[#0B0B0B] border border-[#FFB800]/10 p-3 rounded-xl">
-            <p className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Total Referrals</p>
-            <p className="font-bold text-sm text-white mt-1">3</p>
-          </div>
-          <div className="bg-[#0B0B0B] border border-[#FFB800]/10 p-3 rounded-xl">
-            <p className="text-[9px] text-gray-500 uppercase tracking-widest font-bold">Total Earned</p>
-            <p className="font-bold text-sm text-[#FFB800] mt-1">₹2,100</p>
+          {avatar ? (
+            <img src={avatar} alt="Profile Avatar" className="w-full h-full object-cover" />
+          ) : (
+            <span className="text-4xl text-gray-500 font-black">{name.charAt(0).toUpperCase()}</span>
+          )}
+          <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-[10px] font-bold text-[#FFB800] uppercase tracking-wider">
+            Edit
           </div>
         </div>
-
-        {/* Copy Referral Code */}
-        <div className="flex gap-2 mb-3">
-          <button 
-            onClick={handleCopyCode}
-            className="flex-1 bg-[#0B0B0B] border border-[#FFB800]/15 rounded-xl py-3 px-4 flex items-center justify-between font-bold text-xs text-[#FFB800] active:scale-95 transition-transform"
-          >
-            <span className="font-bold text-white tracking-widest">5J98DG</span>
-            <span className="text-[9px] bg-[#FFB800]/20 px-2 py-0.5 rounded border border-[#FFB800]/20">COPY</span>
-          </button>
-        </div>
-
-        {/* Share App Button */}
+        <input 
+          type="file" 
+          ref={fileInputRef} 
+          onChange={handleAvatarChange} 
+          accept="image/*" 
+          className="hidden" 
+        />
         <button 
-          onClick={() => { navigator.clipboard.writeText('https://golde5.app/refer/5J98DG'); toast.success('Referral link copied to clipboard!') }}
-          className="w-full h-[44px] bg-[#FFB800] hover:bg-[#D4A017] text-black font-bold text-xs uppercase rounded-[12px] shadow-md shadow-[#FFB800]/10 transition-transform active:scale-95 flex items-center justify-center gap-2"
+          onClick={handleAvatarClick} 
+          className="text-xs text-[#FFB800] mt-2 font-bold hover:underline"
         >
-          <span>🔗</span> Share App & Earn Rewards
+          Change Photo
         </button>
-      </motion.div>
+      </div>
 
-      {/* Settings Menu List */}
-      <motion.div {...fadeUp(0.3)} className="space-y-4">
+      {/* Profile Form */}
+      <form onSubmit={handleSave} className="space-y-4">
         
-        <div>
-          <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-2 px-1">Account & Settings</h3>
-          <div className="bg-[#1A1A1A] border border-[#FFB800]/10 rounded-2xl overflow-hidden divide-y divide-[#FFB800]/10">
-            {[
-              { label: 'Profile Settings', path: 'Profile Details' },
-              { label: 'Nominee Details', path: 'Nominee details' },
-              { label: 'KYC Details', path: 'KYC status: Verified', isKyc: true },
-              { label: 'My Orders', path: 'My Orders' },
-              { label: 'Notifications', path: 'Notifications' },
-              { label: 'FAQs', path: 'FAQs' },
-              { label: 'Policies', path: 'Policies' }
-            ].map(item => (
-              <div 
-                key={item.label} 
-                onClick={() => toast(item.isKyc ? 'KYC verification status: Verified' : `${item.label} opened`)} 
-                className="flex justify-between items-center px-4 py-3.5 active:bg-[#252525] cursor-pointer transition-colors"
-              >
-                <span className="text-xs text-gray-300 font-semibold">{item.label}</span>
-                {item.isKyc ? (
-                  <span className="text-green-400 font-bold text-[10px] flex items-center gap-1 bg-green-500/10 border border-green-500/25 px-2 py-0.5 rounded-full">
-                    ✓ Verified
-                  </span>
-                ) : (
-                  <span className="text-gray-500 text-xs">→</span>
-                )}
-              </div>
+        {/* Full Name */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">Full Name</label>
+          <input 
+            type="text" 
+            value={name} 
+            onChange={(e) => setName(e.target.value)} 
+            placeholder="Rahul Sharma"
+            className="w-full h-[48px] bg-[#111111] border border-[#FFB800]/15 rounded-xl px-4 text-xs text-white placeholder:text-gray-700 outline-none focus:border-[#FFB800] transition-colors"
+          />
+        </div>
+
+        {/* Mobile Number - Masked & Read Only */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">Mobile Number</label>
+          <input 
+            type="text" 
+            value="+91 XXXXX X1234" 
+            readOnly 
+            className="w-full h-[48px] bg-[#141414] border border-[#FFB800]/5 rounded-xl px-4 text-xs text-gray-500 outline-none select-none cursor-not-allowed"
+          />
+        </div>
+
+        {/* Email Address */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">Email Address</label>
+          <input 
+            type="email" 
+            value={email} 
+            onChange={(e) => setEmail(e.target.value)} 
+            placeholder="rahul.sharma@example.com"
+            className="w-full h-[48px] bg-[#111111] border border-[#FFB800]/15 rounded-xl px-4 text-xs text-white placeholder:text-gray-700 outline-none focus:border-[#FFB800] transition-colors"
+          />
+        </div>
+
+        {/* Date of Birth */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">Date of Birth</label>
+          <input 
+            type="date" 
+            value={dob} 
+            onChange={(e) => setDob(e.target.value)} 
+            className="w-full h-[48px] bg-[#111111] border border-[#FFB800]/15 rounded-xl px-4 text-xs text-white outline-none focus:border-[#FFB800] transition-colors"
+          />
+        </div>
+
+        {/* Gender */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">Gender</label>
+          <div className="flex gap-4 p-3 bg-[#111111] border border-[#FFB800]/15 rounded-xl">
+            {['Male', 'Female', 'Other'].map(g => (
+              <label key={g} className="flex items-center gap-2 text-xs font-semibold cursor-pointer text-gray-300">
+                <input 
+                  type="radio" 
+                  name="gender" 
+                  value={g} 
+                  checked={gender === g} 
+                  onChange={() => setGender(g)} 
+                  className="accent-[#FFB800] w-4 h-4"
+                />
+                {g}
+              </label>
             ))}
           </div>
         </div>
 
-      </motion.div>
-
-      {/* Contact Details & Social Links */}
-      <motion.div {...fadeUp(0.4)} className="pt-6 border-t border-[#FFB800]/10 text-center">
-        <h3 className="text-[10px] font-bold text-gray-500 uppercase tracking-widest mb-4">Contact Details</h3>
-        <div className="flex justify-center flex-wrap gap-5 text-[11px] text-gray-400 mb-8 px-2 font-medium">
-          <a href="https://wa.me/919999999999" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-[#FFB800] transition-colors">
-            <GoldWhatsAppIcon className="w-3.5 h-3.5" /> WhatsApp
-          </a>
-          <a href="https://instagram.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-[#FFB800] transition-colors">
-            <GoldInstagramIcon className="w-3.5 h-3.5" /> Instagram
-          </a>
-          <a href="https://twitter.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-[#FFB800] transition-colors">
-            <GoldTwitterIcon className="w-3.5 h-3.5" /> Twitter/X
-          </a>
-          <a href="https://youtube.com" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-[#FFB800] transition-colors">
-            <GoldYoutubeIcon className="w-3.5 h-3.5" /> YouTube
-          </a>
+        {/* Address */}
+        <div className="space-y-1.5">
+          <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">Address</label>
+          <textarea 
+            rows="3" 
+            value={address} 
+            onChange={(e) => setAddress(e.target.value)} 
+            placeholder="Flat/House No., Building Name, Street"
+            className="w-full bg-[#111111] border border-[#FFB800]/15 rounded-xl p-4 text-xs text-white placeholder:text-gray-700 outline-none focus:border-[#FFB800] transition-colors resize-none"
+          />
         </div>
 
-        {/* Log Out */}
-        <button 
-          onClick={handleLogout} 
-          className="flex items-center justify-center gap-2 mx-auto text-red-400 hover:text-red-500 font-extrabold text-xs uppercase tracking-wider py-2 active:scale-95 transition-transform"
-        >
-          <GoldLogoutIcon className="w-4 h-4" /> Log Out
-        </button>
-        
-        <p className="text-[9px] text-gray-600 mt-6 font-mono uppercase tracking-widest">© SpixCapital · RBI Compliant</p>
-      </motion.div>
+        {/* City, State, Pincode */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">City</label>
+            <input 
+              type="text" 
+              value={city} 
+              onChange={(e) => setCity(e.target.value)} 
+              placeholder="Mumbai"
+              className="w-full h-[48px] bg-[#111111] border border-[#FFB800]/15 rounded-xl px-4 text-xs text-white placeholder:text-gray-700 outline-none focus:border-[#FFB800] transition-colors"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">Pincode</label>
+            <input 
+              type="text" 
+              value={pincode} 
+              onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))} 
+              placeholder="400001"
+              className="w-full h-[48px] bg-[#111111] border border-[#FFB800]/15 rounded-xl px-4 text-xs text-white placeholder:text-gray-700 outline-none focus:border-[#FFB800] transition-colors"
+            />
+          </div>
+        </div>
 
-    </div>
+        <div className="space-y-1.5">
+          <label className="text-[10px] text-gray-500 font-bold uppercase tracking-widest block pl-1">State</label>
+          <input 
+            type="text" 
+            value={state} 
+            onChange={(e) => setState(e.target.value)} 
+            placeholder="Maharashtra"
+            className="w-full h-[48px] bg-[#111111] border border-[#FFB800]/15 rounded-xl px-4 text-xs text-white placeholder:text-gray-700 outline-none focus:border-[#FFB800] transition-colors"
+          />
+        </div>
+
+        {/* Submit */}
+        <button 
+          type="submit" 
+          className="w-full h-[48px] bg-[#FFB800] hover:bg-[#D4A017] text-black font-bold text-sm rounded-[12px] shadow-lg shadow-[#FFB800]/15 transition-transform active:scale-[0.98] mt-4 flex items-center justify-center"
+        >
+          Save Changes
+        </button>
+      </form>
+    </motion.div>
   )
 }
